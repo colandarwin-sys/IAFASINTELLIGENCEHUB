@@ -269,7 +269,7 @@ body.v5-theme .v5-nav button,body.v5-theme .v5-actions button{opacity:1!importan
 <div class="v5-login-brand"><span></span> Portal integrado</div>
 <h1>IAFAS Intelligence Hub</h1>
 <p>Inteligencia Operativa</p>
-<form class="v5-login-form" id="loginForm" onsubmit="login(event)">
+<form class="v5-login-form" id="loginForm">
 <label>Usuario</label>
 <div class="v5-login-field"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 19c.8-3.6 3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path></svg><input autocomplete="username" id="loginUser" placeholder="Ingresa tu usuario" required="" type="text"/></div>
 <label>Contraseña</label>
@@ -974,5 +974,39 @@ html body.v5-theme .v5-result-card h2,html body.v5-theme .v5-panel h3{color:#050
 <link rel="stylesheet" href="static/v563-iafa-labels.css?v=588">
 <link rel="stylesheet" href="static/v566-home-side-modules.css?v=566">
 <script src="static/v552-darbot-visible.js?v=darbot-all-01"></script>
+
+<!-- DARBot footer-clearance adjustment (Netlify badge) -->
+<style id="darbot-netlify-clearance">
+/* Keep Darbot accessible above Netlify's bottom-right site badge. */
+body[data-darbot-session="active"] > #darwenLauncher:not(.hidden):not([hidden]),
+html body.v5-theme #darwenLauncher:not(.hidden):not(.v517-hidden):not([hidden]) {
+  inset: auto 24px 88px auto !important;
+  right: 24px !important;
+  bottom: 88px !important;
+}
+body > #darwenChat.open,
+html body.v5-theme #darwenChat.open {
+  inset: auto 24px 88px auto !important;
+  right: 24px !important;
+  bottom: 88px !important;
+  max-height: calc(100dvh - 112px) !important;
+}
+@media (max-width:650px) {
+  body[data-darbot-session="active"] > #darwenLauncher:not(.hidden):not([hidden]),
+  html body.v5-theme #darwenLauncher:not(.hidden):not(.v517-hidden):not([hidden]) {
+    inset: auto 16px 82px auto !important;
+    right: 16px !important;
+    bottom: 82px !important;
+  }
+  body > #darwenChat.open,
+  html body.v5-theme #darwenChat.open {
+    inset: auto 12px 82px auto !important;
+    right: 12px !important;
+    bottom: 82px !important;
+    max-height: calc(100dvh - 106px) !important;
+    height: min(640px, calc(100dvh - 106px)) !important;
+  }
+}
+</style>
 </body>
 </html>
