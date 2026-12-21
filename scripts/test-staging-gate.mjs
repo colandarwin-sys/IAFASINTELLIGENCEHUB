@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import gate from '../netlify/edge-functions/staging-gate.js';
+const vals={HUB_GATE_USERNAME:'staging',HUB_GATE_PASSWORD:'secret_longer_than_16_characters'};
+globalThis.Netlify={env:{get:(key)=>vals[key]}};
+const next={next:()=>new Response('OK',{status:200})};
+const request=(auth)=>new Request('https://example.netlify.app/static/capacitaciones-maestro.js',{headers:auth?{Authorization:'Basic '+btoa(auth)}:{}});
+assert.equal((await gate(request(),next)).status,401);
+assert.equal((await gate(request('wrong:wrong'),next)).status,401);
+assert.equal((await gate(request('staging:'+vals.HUB_GATE_PASSWORD),next)).status,200);
+vals.HUB_GATE_PASSWORD='';
+assert.equal((await gate(request('staging:anything'),next)).status,503);
+console.log('staging gate: 4 tests passed');

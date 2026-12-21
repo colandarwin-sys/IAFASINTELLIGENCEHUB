@@ -12,17 +12,6 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   }
 });
 
-const BASE_USERS = {
-  dcolan: { displayName: 'Darwen Colan', role: 'Superadmin', allowed: ['*'], password: 'dcolan' },
-  ctejada: { displayName: 'Cindy Tejada', role: 'Consulta rápida', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'ctejada' },
-  autorizaciones: { displayName: 'Central de Autorizaciones', role: 'Operativo', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'autorizaciones' },
-  farmacia: { displayName: 'Central de Farmacia', role: 'Operativo', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'farmacia' },
-  adt: { displayName: 'ADT', role: 'Operativo', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'adt' },
-  emergencia: { displayName: 'Caja Emergencia', role: 'Operativo', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'emergencia' },
-  ambulatoria: { displayName: 'Caja Ambulatoria', role: 'Operativo', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'ambulatoria' },
-  cav: { displayName: 'Central de Atención Virtual', role: 'Operativo', allowed: ['inicio','miniia','buscador','exclusiones','factores','honorarios','manual','peas','capacitaciones','central','contactos','glosario'], password: 'cav' }
-};
-
 function requireConfig() {
   const missing = [];
   if (!SUPABASE_URL) missing.push('SUPABASE_URL');
@@ -130,40 +119,12 @@ async function upsertProfile({ authUserId, username, displayName, role, active, 
   return Array.isArray(data) ? data[0] : data;
 }
 
-async function bootstrapBaseUser(username, password) {
-  const base = BASE_USERS[username];
-  if (!base || password !== base.password) return null;
-  let row = await profileByUsername(username);
-  if (row) return row;
-  const authUser = await createAuthUser(username, password);
-  row = await upsertProfile({
-    authUserId: authUser.id,
-    username,
-    displayName: base.displayName,
-    role: base.role,
-    active: true,
-    allowed: base.allowed
-  });
-  return row;
-}
-
 async function signIn(username, password) {
-  const email = internalEmail(username);
-  try {
-    return await sbFetch('/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      body: JSON.stringify({ email, password })
-    }, false);
-  } catch (err) {
-    if (BASE_USERS[username]) {
-      await bootstrapBaseUser(username, password);
-      return sbFetch('/auth/v1/token?grant_type=password', {
-        method: 'POST',
-        body: JSON.stringify({ email, password })
-      }, false);
-    }
-    throw err;
-  }
+  // Never provision accounts from public login. All users must be created by the admin.
+  return sbFetch('/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    body: JSON.stringify({ email: internalEmail(username), password })
+  }, false);
 }
 
 async function currentCaller(req) {
@@ -185,7 +146,7 @@ async function currentCaller(req) {
 
 function canManage(profile) {
   const allowed = Array.isArray(profile.allowed_modules) ? profile.allowed_modules : [];
-  return profile.role === 'Superadmin' || allowed.includes('*') || allowed.includes('usuarios');
+  return profile.username === 'dcolan' && profile.role === 'Superadmin' && (allowed.includes('*') || allowed.includes('usuarios'));
 }
 
 async function requireAdmin(req) {
@@ -212,7 +173,7 @@ export default async (req) => {
     const route = url.searchParams.get('route') || 'health';
 
     if (route === 'health' && req.method === 'GET') {
-      return json({ ok: true, service: 'hub-users', version: '4.2.142' });
+      return json({ ok: true, service: 'hub-users', version: '5.72.0' });
     }
 
     if (route === 'login' && req.method === 'POST') {
@@ -229,6 +190,11 @@ export default async (req) => {
       return json({ ok: true, token: session.access_token, user: publicUser(profile) });
     }
 
+    if (route === 'me' && req.method === 'GET') {
+      const caller = await currentCaller(req);
+      return json({ ok: true, user: publicUser(caller.profile) });
+    }
+
     if (route === 'users' && req.method === 'GET') {
       await requireAdmin(req);
       return json({ ok: true, users: await listUsers() });
@@ -240,7 +206,7 @@ export default async (req) => {
       const username = normalizeUsername(body.name);
       const password = String(body.password || '');
       if (!username) return json({ ok: false, error: 'Ingresa un nombre de usuario.' }, 400);
-      if (!password) return json({ ok: false, error: 'Ingresa una contraseña para el usuario.' }, 400);
+      if (password.length < 12) return json({ ok: false, error: 'La contraseña nueva debe tener al menos 12 caracteres.' }, 400);
       if (await profileByUsername(username)) return json({ ok: false, error: 'Ese usuario ya existe.' }, 409);
       const authUser = await createAuthUser(username, password);
       try {
@@ -248,9 +214,9 @@ export default async (req) => {
           authUserId: authUser.id,
           username,
           displayName: body.displayName || username,
-          role: body.role || 'Operativo',
+          role: username === 'dcolan' ? 'Superadmin' : (body.role === 'Superadmin' ? 'Operativo' : body.role || 'Operativo'),
           active: body.active !== false,
-          allowed: body.allowed || []
+          allowed: username === 'dcolan' ? ['*'] : (Array.isArray(body.allowed) ? body.allowed.filter(x => !['*','usuarios','fuentes'].includes(x)) : [])
         });
         return json({ ok: true, user: publicUser(profile) }, 201);
       } catch (err) {
@@ -265,14 +231,14 @@ export default async (req) => {
       const row = await profileByUsername(username);
       if (!row) return json({ ok: false, error: 'Usuario no encontrado.' }, 404);
       const body = await bodyJson(req);
-      if (body.password) await updateAuthUser(row.auth_user_id, { password: String(body.password) });
+      if (body.password) { if (String(body.password).length < 12) return json({ok:false,error:'La contraseña nueva debe tener al menos 12 caracteres.'},400); await updateAuthUser(row.auth_user_id, {password:String(body.password)}); }
       const updated = await upsertProfile({
         authUserId: row.auth_user_id,
         username,
         displayName: body.displayName ?? row.display_name,
-        role: body.role ?? row.role,
+        role: username === 'dcolan' ? 'Superadmin' : (body.role === 'Superadmin' ? row.role : body.role ?? row.role),
         active: body.active ?? row.active,
-        allowed: body.allowed ?? row.allowed_modules
+        allowed: username === 'dcolan' ? ['*'] : (Array.isArray(body.allowed) ? body.allowed.filter(x => !['*','usuarios','fuentes'].includes(x)) : (row.allowed_modules || []).filter(x => !['*','usuarios','fuentes'].includes(x)))
       });
       return json({ ok: true, user: publicUser(updated) });
     }
@@ -282,7 +248,7 @@ export default async (req) => {
       const username = normalizeUsername(decodeURIComponent(route.slice('users/'.length, -'/toggle'.length)));
       const row = await profileByUsername(username);
       if (!row) return json({ ok: false, error: 'Usuario no encontrado.' }, 404);
-      if (row.auth_user_id === caller.auth.id && row.active !== false) return json({ ok: false, error: 'No puedes desactivar tu propio usuario.' }, 400);
+      if (username === 'dcolan' || (row.auth_user_id === caller.auth.id && row.active !== false)) return json({ ok: false, error: 'No puedes desactivar tu propio usuario.' }, 400);
       const updated = await upsertProfile({
         authUserId: row.auth_user_id,
         username,
@@ -299,7 +265,7 @@ export default async (req) => {
       const username = normalizeUsername(decodeURIComponent(route.slice('users/'.length)));
       const row = await profileByUsername(username);
       if (!row) return json({ ok: false, error: 'Usuario no encontrado.' }, 404);
-      if (row.auth_user_id === caller.auth.id) return json({ ok: false, error: 'No puedes eliminar el usuario con el que estás conectado.' }, 400);
+      if (username === 'dcolan' || row.auth_user_id === caller.auth.id) return json({ ok: false, error: 'No puedes eliminar al superadministrador o tu propia cuenta.' }, 400);
       await deleteAuthUser(row.auth_user_id);
       await sbFetch(`/rest/v1/hub_users?username=eq.${encodeURIComponent(username)}`, { method: 'DELETE' });
       return json({ ok: true });
