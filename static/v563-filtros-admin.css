@@ -1,0 +1,37 @@
+/* v5.63: Only pill/filter buttons; preserve existing active colors and interaction. */
+#buscador #abCompanyFilters button,
+#buscador #abTypeFilters button,
+#exclusiones #excCompanyFilters button,
+#exclusiones #excClassFilters button,
+#exclusiones #excSegmentFilters button,
+#peas .peas-type-filter button,
+#cie10 .cie-filter-row button,
+#factores .v55-factor-quick button,
+#honorarios .v57-iafa-slicer button,
+#capacitaciones .capv5-product-row button,
+#capacitaciones .capv5-product-row button *,
+#exclusiones .exc55-chip-row button,
+#buscador .v5-filter-row button,
+.v5-topbar #admMenu button {
+  font-weight:400!important;
+  text-transform:none!important;
+  letter-spacing:normal!important;
+}
+#buscador #abCompanyFilters button.active,
+#buscador #abTypeFilters button.active,
+#exclusiones #excCompanyFilters button.active,
+#exclusiones #excClassFilters button.active,
+#exclusiones #excSegmentFilters button.active,
+#peas .peas-type-filter button.active,
+#cie10 .cie-filter-row button.active {
+  font-weight:400!important;
+}
+/* Admin sections must be visible ONLY while opened and only when authorized by JS. */
+#usuarios.page.show:not([hidden]):not(.v517-hidden),
+#fuentes.page.show:not([hidden]):not(.v517-hidden) {
+  display:block;
+}
+#usuarios.page[hidden], #fuentes.page[hidden],
+#usuarios.v517-hidden, #fuentes.v517-hidden {
+  display:none!important;
+}

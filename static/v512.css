@@ -1,0 +1,31 @@
+/* v5.12 — navigation architecture + animated home EKG */
+:root{--v512-cyan:#37B4FF;--v512-cyan-deep:#0799DF;--v512-nav:#66717d}
+
+/* Home EKG: same visual behavior as login — turquoise base + travelling luminous pulse. */
+html body.v5-theme .v55-home-ekg{height:92px!important;margin:8px 0 24px!important;overflow:hidden!important;opacity:1!important}
+html body.v5-theme .v55-home-ekg svg{width:100%!important;height:100%!important;overflow:visible!important}
+html body.v5-theme .v55-home-ekg .track{
+  display:block!important;fill:none!important;stroke:rgba(55,180,255,.30)!important;stroke-width:1.4!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;stroke-dasharray:none!important;opacity:1!important;
+}
+html body.v5-theme .v55-home-ekg .pulse,
+html body.v5-theme .v55-home-ekg .v512-home-ekg-pulse{
+  display:block!important;fill:none!important;stroke:var(--v512-cyan)!important;stroke-width:2.5!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;stroke-dasharray:220 2100!important;
+  animation:v512HomePulse 4.8s linear infinite!important;filter:drop-shadow(0 0 8px rgba(55,180,255,.66))!important;
+}
+html body.v5-theme .v55-home-ekg .v59-home-ekg-dot{fill:var(--v512-cyan)!important;filter:drop-shadow(0 0 9px rgba(55,180,255,.95))!important}
+@keyframes v512HomePulse{from{stroke-dashoffset:0}to{stroke-dashoffset:-2320}}
+
+/* Revised information architecture. Keep the topbar light and readable with more items. */
+html body.v5-theme .v5-nav{gap:18px!important;max-width:none!important}
+html body.v5-theme .v5-topbar .v55-nav-main{font-size:12.5px!important;font-weight:400!important;color:var(--v512-nav)!important;white-space:nowrap!important}
+html body.v5-theme .v5-topbar .v55-nav-main:hover{color:#2f3943!important}
+html body.v5-theme .v5-topbar .v55-nav-main.active{color:#2c3640!important}
+html body.v5-theme .v5-topbar .v55-nav-toggle svg{stroke:#89939d!important}
+html body.v5-theme .v5-pop.v55-pop{min-width:210px!important}
+html body.v5-theme .v5-pop.v55-pop button,
+html body.v5-theme .v5-pop.v55-pop a{font-weight:400!important;color:#4d5966!important;text-decoration:none!important}
+html body.v5-theme .v5-pop.v55-pop button:hover,
+html body.v5-theme .v5-pop.v55-pop a:hover{color:#111923!important;background:rgba(55,180,255,.08)!important}
+@media(max-width:1450px){html body.v5-theme .v5-nav{gap:13px!important}html body.v5-theme .v5-topbar .v55-nav-main{font-size:11.8px!important}}

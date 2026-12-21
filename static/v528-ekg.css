@@ -1,0 +1,30 @@
+/* v5.28 — final EKG pulse override, loaded after all historical EKG styles */
+:root{--v528-cyan:#37B4FF;--v528-head:#BDEBFF}
+html body .v5-login-pulse svg,
+html body.v5-theme .v55-home-ekg svg{overflow:visible!important}
+
+html body .v58-login-ekg-track,
+html body.v5-theme .v55-home-ekg .track{
+  display:block!important;fill:none!important;stroke:rgba(55,180,255,.28)!important;
+  stroke-width:1.45!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-dasharray:none!important;opacity:1!important;
+}
+html body .v58-login-ekg-pulse,
+html body.v5-theme .v55-home-ekg .pulse,
+html body.v5-theme .v55-home-ekg .v512-home-ekg-pulse{
+  display:block!important;fill:none!important;stroke:var(--v528-cyan)!important;
+  stroke-width:3.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-dasharray:105 895!important;stroke-dashoffset:0!important;
+  filter:drop-shadow(0 0 5px rgba(55,180,255,.95)) drop-shadow(0 0 13px rgba(55,180,255,.4))!important;
+}
+html body .v58-login-ekg-pulse{animation:v528LoginTrail 4.6s linear infinite!important}
+html body.v5-theme .v55-home-ekg .pulse,
+html body.v5-theme .v55-home-ekg .v512-home-ekg-pulse{animation:v528HomeTrail 4.8s linear infinite!important}
+html body .v58-login-ekg-dot,
+html body.v5-theme .v55-home-ekg .v59-home-ekg-dot,
+html body.v5-theme .v55-home-ekg .v57-ekg-dot{
+  display:block!important;fill:var(--v528-head)!important;stroke:var(--v528-cyan)!important;stroke-width:1.8!important;
+  filter:drop-shadow(0 0 7px rgba(55,180,255,1)) drop-shadow(0 0 15px rgba(55,180,255,.78))!important;
+}
+@keyframes v528LoginTrail{from{stroke-dashoffset:0}to{stroke-dashoffset:-1000}}
+@keyframes v528HomeTrail{from{stroke-dashoffset:0}to{stroke-dashoffset:-1000}}

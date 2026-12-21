@@ -1,1 +1,1 @@
-window.DATA_UPDATE_STATUS={"fecha":"2026-09-22T15:49:00-05:00","archivo":"LISTAS-AB (Autoguardado)(1).xlsx","registros":1142,"companias":{"Pacífico":371,"Rímac":305,"Mapfre":161,"Sanitas":75,"Positiva":230}};
+window.DATA_UPDATE_STATUS={"fecha":"2026-10-29T11:15:00-05:00","archivo":"FARMACOS_HOMOLOGADOS_UNIFICADO.xlsx","registros":1151,"companias":{"Pacífico":372,"La Positiva":232,"Rímac":305,"Sanitas":75,"Mapfre":167},"tecnologias_con_medicamentos":294,"medicamentos_vinculados":1962,"codigos_farmacia_unicos":433};

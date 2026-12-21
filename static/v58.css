@@ -1,0 +1,143 @@
+/* IAFAS Intelligence Hub v5.8 — detail polish */
+:root{
+  --v58-ink:#05070D;--v58-navy:#0B1F3A;--v58-cyan:#37B4FF;--v58-blue:#1457FF;
+  --v58-paper:#F2F5FB;--v58-white:#fff;--v58-line:#D9E4EE;--v58-muted:#667487;
+  --v58-font:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif;
+  --v58-display:"Segoe UI Variable Display","Aptos Display","Segoe UI",Arial,sans-serif;
+}
+
+/* 1 + 2 — EKG: login animated; home clean continuous baseline with one moving pulse */
+.v5-login-pulse{opacity:.82!important;overflow:visible!important}
+.v5-login-pulse svg{overflow:visible!important}
+.v58-login-ekg-track{fill:none;stroke:rgba(55,180,255,.26);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.v58-login-ekg-pulse{fill:none;stroke:var(--v58-cyan);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220 2100;animation:v58LoginPulse 4.6s linear infinite;filter:drop-shadow(0 0 8px rgba(55,180,255,.7));vector-effect:non-scaling-stroke}
+.v58-login-ekg-dot{fill:var(--v58-cyan);filter:drop-shadow(0 0 9px rgba(55,180,255,.95))}
+@keyframes v58LoginPulse{from{stroke-dashoffset:0}to{stroke-dashoffset:-2320}}
+.v55-home-ekg{height:92px!important;margin:10px 0 24px!important}
+.v55-home-ekg .track{stroke:#B9DFF1!important;stroke-width:1.25!important;opacity:.82!important;stroke-dasharray:none!important}
+.v55-home-ekg .pulse{stroke:var(--v58-cyan)!important;stroke-width:2.25!important;stroke-dasharray:185 2100!important;stroke-linecap:round!important;animation:v58HomePulse 5.2s linear infinite!important;filter:drop-shadow(0 0 5px rgba(55,180,255,.45))!important}
+.v55-home-ekg .v57-ekg-dot{r:4!important;fill:var(--v58-cyan)!important}
+@keyframes v58HomePulse{from{stroke-dashoffset:0}to{stroke-dashoffset:-2285}}
+
+/* 11 — navigation: only turquoise underline, no active pills / double circles */
+.v5-nav{gap:18px!important}
+.v55-nav-group{gap:2px!important}
+.v55-nav-main,.v5-nav>button,.v5-nav-group>button{position:relative!important;border-radius:0!important;background:transparent!important;color:var(--v58-ink)!important;padding:11px 0 9px!important;box-shadow:none!important;font-weight:560!important}
+.v55-nav-main:hover,.v5-nav>button:hover,.v5-nav-group>button:hover{background:transparent!important;color:var(--v58-ink)!important}
+.v55-nav-main.active,.v5-nav>button.active,.v5-nav-group>button.active{background:transparent!important;color:var(--v58-ink)!important}
+.v55-nav-main.active::after,.v5-nav>button.active::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;border-radius:2px;background:var(--v58-cyan)}
+.v55-nav-toggle{width:18px!important;min-width:18px!important;height:30px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;border-radius:0!important;display:grid!important;place-items:center!important}
+.v55-nav-toggle svg{width:13px!important;height:13px!important;stroke:#5F7082!important;fill:none!important;stroke-width:1.8!important}
+.v55-nav-toggle:hover,.v55-nav-toggle:focus{background:transparent!important;box-shadow:none!important;outline:none!important}
+.v55-nav-group:has(.v55-nav-main.active) .v55-nav-toggle svg{stroke:var(--v58-cyan)!important}
+.v55-pop{border-radius:16px!important}
+.v55-pop button,.v55-pop a{color:#13283D!important;font-weight:560!important}
+
+/* 12 — search focus: no blue bubble/ring, just refined border */
+.v5-wide-search,.v5-search-box,.manual-query-row input,.cap136-search-row input,.v5-login-field input{box-shadow:none!important}
+.v5-wide-search:focus-within,.v5-search-box:focus-within,.manual-query-row input:focus,.cap136-search-row input:focus,.v5-login-field input:focus{outline:none!important;box-shadow:none!important}
+.v5-wide-search:focus-within{border-color:rgba(55,180,255,.68)!important}
+.v5-wide-search input:focus,.v5-search-box input:focus{outline:none!important;box-shadow:none!important}
+
+/* Shared page headings — 9 */
+.v5-page-head h1,.search-topbar .titleblock h2,.cap136-topbar .titleblock h2,#manual .titleblock h2,#peas .titleblock h2,#capacitaciones .titleblock h2,
+#central .titleblock h2,#glosario .titleblock h2,#usuarios .titleblock h2,#fuentes .titleblock h2{
+  font-family:var(--v58-display)!important;font-size:50px!important;line-height:1.02!important;letter-spacing:-.045em!important;font-weight:590!important;color:var(--v58-ink)!important;margin:6px 0 0!important
+}
+.section-label,.v5-kicker,.cap136-search-copy span,.cap136-block-head span,.cap136-results-head span{color:#0799DF!important}
+.v58-title-sub{font:inherit!important;color:inherit!important}
+
+/* Shared primary/secondary buttons — 7 + 8 */
+.v58-primary,.manual-query-row .pill.blue,.peas-hero .pill.blue,.cap136-search-row button,.v5-wide-search>button,.v5-search-box button,
+#manual .source-link,#manual .manual-pdf-link{
+  background:var(--v58-cyan)!important;color:var(--v58-ink)!important;border:1px solid var(--v58-cyan)!important;border-radius:14px!important;font-family:var(--v58-font)!important;font-size:12px!important;font-weight:750!important;letter-spacing:0!important;box-shadow:none!important
+}
+.v58-primary:hover,.manual-query-row .pill.blue:hover,.peas-hero .pill.blue:hover,.cap136-search-row button:hover,.v5-wide-search>button:hover,.v5-search-box button:hover{filter:brightness(.97)}
+.v58-secondary,#manual .manual-search-hero>button,#peas .peas-hero>button{background:#fff!important;color:#41566D!important;border:1px solid #D9E4EE!important;border-radius:14px!important;font-family:var(--v58-font)!important;font-size:12px!important;font-weight:650!important;box-shadow:none!important}
+.v58-search{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:14px!important}
+.v58-search-actions{display:flex;gap:8px;align-items:center}
+.v58-search-actions button{height:44px!important;padding:0 16px!important}
+
+/* 3 — AB quick decision: stack values so nothing overflows */
+#buscador .v5-side-note{overflow:hidden!important;min-width:0!important}
+#buscador .v57-quick-grid{display:grid!important;gap:0!important;margin-top:16px!important}
+#buscador .v57-quick-row{display:block!important;padding:12px 0!important;min-width:0!important}
+#buscador .v57-quick-row span{display:block!important;margin-bottom:5px!important;color:#75A9CC!important;font-size:9px!important;line-height:1.2!important}
+#buscador .v57-quick-row b{display:block!important;width:100%!important;max-width:100%!important;color:#fff!important;font-size:11px!important;line-height:1.45!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#buscador .v5-side-note>div:not(.v57-quick-grid):not(.v5-kicker){grid-template-columns:74px minmax(0,1fr)!important;gap:10px!important;min-width:0!important}
+#buscador .v5-side-note>div b{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:right!important}
+
+/* 4 + 13 — medications: normal portal font, turquoise code, clean alignment */
+#abMedsList{display:grid!important;gap:0!important}
+.ab-med-row{display:grid!important;grid-template-columns:74px minmax(0,1fr) auto!important;gap:16px!important;align-items:center!important;padding:13px 0!important;border:0!important;border-top:1px solid #E5EBF1!important;border-radius:0!important;background:transparent!important}
+.ab-med-row:last-child{border-bottom:1px solid #E5EBF1!important}
+.ab-med-code{font-family:var(--v58-font)!important;font-size:12px!important;font-weight:750!important;color:#0799DF!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;min-width:0!important;line-height:1.3!important}
+.ab-med-desc{font-family:var(--v58-font)!important;font-size:12px!important;font-weight:520!important;line-height:1.45!important;color:#1E3348!important;overflow-wrap:anywhere!important}
+.ab-med-hit{font-family:var(--v58-font)!important;font-size:10px!important;font-weight:700!important;color:#0799DF!important;background:#EAF8FF!important;border-radius:999px!important;padding:5px 8px!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important}
+.ab-med-row.is-match{background:#F8FCFF!important;box-shadow:none!important}
+
+/* 4 — other AB matches: readable cards, legacy table fully hidden */
+.v5-secondary-results{margin-top:28px!important}
+.v5-secondary-results .tablebox{display:none!important}
+.v57-ab-other{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.v57-ab-card{display:block!important;background:#fff!important;border:1px solid #DDE6EE!important;border-radius:18px!important;color:var(--v58-ink)!important;padding:16px!important;min-height:128px!important;opacity:1!important}
+.v57-ab-card *{opacity:1!important;visibility:visible!important}
+.v57-ab-card .meta span{background:#F1F5F8!important;color:#5A6E82!important;font-family:var(--v58-font)!important;font-size:9px!important;font-weight:650!important}
+.v57-ab-card h4{color:#10263B!important;font-family:var(--v58-font)!important;font-size:14px!important;font-weight:700!important;line-height:1.35!important}
+.v57-ab-card p{color:#667A8E!important;font-family:var(--v58-font)!important;font-size:11px!important;line-height:1.5!important}
+.v57-ab-card:hover{background:#F8FCFF!important;border-color:rgba(55,180,255,.5)!important}
+
+/* 16 — conditions / exceptions spacing and typography */
+#buscador .v5-detail-grid>div{padding:22px 18px!important;min-height:112px!important}
+#buscador .v5-detail-grid small{display:block!important;margin-bottom:12px!important;font-size:10px!important;letter-spacing:.12em!important;color:#73869A!important;font-weight:650!important}
+#buscador .v5-state{display:flex!important;align-items:center!important;gap:10px!important;margin-bottom:10px!important}
+#buscador .v5-state strong{font-family:var(--v58-font)!important;font-size:11px!important;line-height:1.35!important;color:#152C42!important}
+#buscador .v5-state button{font-family:var(--v58-font)!important;font-size:10px!important;color:#078BC9!important;background:transparent!important;border:0!important;padding:0!important;text-decoration:none!important}
+#buscador #conditionsDetail,#buscador #exceptionsDetail{margin:10px 0 0!important;padding:12px 0 0!important;border-top:1px solid #E8EDF2!important;font-family:var(--v58-font)!important;font-size:12px!important;line-height:1.65!important;color:#334A60!important}
+
+/* 8 — PEAS title exact and button parity */
+#peas .titleblock h2{max-width:980px!important}
+#peas .v58-title-sub{font-size:.68em!important;font-weight:520!important;letter-spacing:-.025em!important;color:#263A50!important}
+#peas .manual-query-row button,#manual .manual-query-row button{height:54px!important;min-width:110px!important}
+
+/* 10 — user menu shows real name and polished layout */
+.v5-user-pop{padding:10px!important;min-width:210px!important}
+.v5-user-pop b{display:block!important;color:#0C2136!important;font-family:var(--v58-font)!important;font-size:13px!important;font-weight:720!important;padding:10px 12px 6px!important}
+.v5-user-pop button{color:#52677B!important;font-size:12px!important}
+
+/* 14 — Capacitaciones closer to approved demo/library language */
+#capacitaciones .cap136-topbar{padding-top:44px!important;grid-template-columns:1fr auto!important}
+#capacitaciones .cap136-tabs{display:none!important}
+#capacitaciones .cap136-oncology-rule{margin-top:0!important}
+#capacitaciones .cap136-search-shell{padding:18px!important;border-radius:22px!important;margin-bottom:18px!important}
+#capacitaciones .cap136-search-copy h3{font-size:18px!important;font-weight:650!important}
+#capacitaciones .cap136-search-copy p{display:none!important}
+#capacitaciones .cap136-route-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+#capacitaciones .cap136-route-grid>*{min-height:106px!important;border-radius:18px!important;padding:16px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important}
+#capacitaciones .cap136-route-grid>*:hover{background:#F8FCFF!important;border-color:rgba(55,180,255,.48)!important;transform:translateY(-3px)!important}
+#capacitaciones .cap136-route-grid>*::after{content:'↗';width:30px;height:30px;border-radius:50%;background:var(--v58-ink);color:var(--v58-cyan);display:grid;place-items:center;margin-top:12px;transition:.2s}
+#capacitaciones .cap136-route-grid>*:hover::after{background:var(--v58-cyan);color:var(--v58-ink);transform:translate(2px,-2px)}
+#capacitaciones .cap136-iafa-list>*{border-radius:18px!important;background:#fff!important}
+#capacitaciones .cap136-results-layout{grid-template-columns:300px minmax(0,1fr)!important}
+#capacitaciones .cap136-list-panel{background:#fff!important;border-radius:22px!important}
+#capacitaciones .cap136-detail{background:#fff!important;border-radius:22px!important}
+
+/* Manual / Biblioteca refinements */
+#manual .manual-search-hero,#peas .manual-search-hero{box-shadow:none!important;border:1px solid #E1E8EF!important}
+#manual .manual-query-row button,#peas .manual-query-row button{background:var(--v58-cyan)!important;color:var(--v58-ink)!important;border-color:var(--v58-cyan)!important}
+#manual .manual-result,#peas .manual-result{font-family:var(--v58-font)!important}
+
+/* 15 — persistent visible creator credit */
+.v5-brand small{font-family:var(--v58-font)!important;color:#718397!important;letter-spacing:.02em!important;text-transform:none!important;font-size:9px!important}
+.v5-brand small em{font-style:normal!important;color:#0799DF!important;font-weight:700!important}
+
+/* Search selectors: no native-looking circles / strong focus halo */
+.company-filter button,.filter button,.v55-chips button,.v57-iafa-slicer button{box-shadow:none!important;outline:none!important}
+.company-filter button:focus,.filter button:focus,.v55-chips button:focus,.v57-iafa-slicer button:focus{outline:none!important;box-shadow:none!important}
+.company-filter button.active,.filter button.active,.v55-chips button.active{background:#E8F6FD!important;color:#067FB9!important;border-color:#CDECFB!important}
+
+@media(max-width:900px){
+  .v58-search{grid-template-columns:auto minmax(0,1fr)!important}.v58-search-actions{grid-column:1/-1;justify-content:flex-end}
+  .v57-ab-other{grid-template-columns:1fr!important}.ab-med-row{grid-template-columns:62px minmax(0,1fr)!important}.ab-med-hit{grid-column:2!important;justify-self:start!important}
+  #capacitaciones .cap136-route-grid{grid-template-columns:1fr 1fr!important}
+}

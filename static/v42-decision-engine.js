@@ -6,7 +6,7 @@
   const norm = (s)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const stop = new Set(['como','cuando','donde','para','porque','sobre','segun','cual','cuales','tiene','debe','deben','esta','este','estos','estas','peas','plan','esencial','aseguramiento','salud','persona','paciente','pacientes','hacer','puede','pueden','incluye','cubierto','cobertura','cubre','diagnostico','diagnosticos','procedimiento','procedimientos','atencion','medico','medicos','medica','medicas','manual','manuales','dicen','acerca','relacionado','relacionados','relacionada','relacionadas','vinculado','vinculados','asociado','asociados','esta','estan','una','uno','los','las','del','con','sin','por','que','es','en','al','el','la']);
   const tokens = (q)=>norm(q).match(/[a-z0-9.]{2,}/g)?.filter(w=>!stop.has(w))||[];
-  const pdf = (page)=>'static/docs/peas.pdf#page='+(page||1);
+  const pdf = (page)=>window.PEAS_DOCUMENT_URL+'#page='+(page||1);
   const manualPdf = (page)=>'static/docs/manual-normas-facturacion.pdf#page='+(page||1);
 
   function textScore(text, q){
@@ -98,7 +98,7 @@
   function ensurePeasShell(){
     const sec=$id('peas'); if(!sec || sec.dataset.v42==='1') return; sec.dataset.v42='1';
     sec.innerHTML=`
-      <div class="topbar search-topbar"><div class="titleblock"><div class="section-label">PEAS Intelligence</div><h2>Buscador por condición asegurable</h2><p>Busca por diagnóstico, CIE-10, procedimiento o pregunta. El resultado prioriza definición, diagnósticos relacionados y prestaciones del Capítulo 3 del PEAS.</p></div><div class="toolbar"><span id="peasCount" class="pill blue">0 resultados</span><a class="pill action-pill" href="static/docs/peas.pdf" target="_blank" rel="noopener">Abrir PDF completo</a></div></div>
+      <div class="topbar search-topbar"><div class="titleblock"><div class="section-label">BIBLIOTECA</div><h2>PEAS <span class="v59-peas-sub">(Plan Esencial de Aseguramiento en Salud)</span></h2><p>Busca por diagnóstico, CIE-10, procedimiento o pregunta. El resultado prioriza definición, diagnósticos relacionados y prestaciones del Capítulo 3 del PEAS.</p></div><div class="toolbar"><span id="peasCount" class="pill blue">0 resultados</span><a class="pill action-pill" href="${window.PEAS_DOCUMENT_URL}" target="_blank" rel="noopener">Abrir PDF completo</a></div></div>
       <div class="panel decision-search"><div><span>Consulta clínica-administrativa</span><div class="manual-query-row"><input id="peas_q" class="search main-search" placeholder="Ejemplo: apendicitis, K35, diabetes, recién nacido sano, ¿está cubierto parto normal?" onkeydown="if(event.key==='Enter')renderPeas()"><button class="pill blue action-pill" onclick="renderPeas()">Buscar</button></div></div><button class="pill action-pill" onclick="clearPeasSearch()">Limpiar</button></div>
       <div id="peasAnswer" class="peas-decision-output"><div class="empty-state">Escribe un diagnóstico, CIE-10 o pregunta para obtener una decisión rápida sustentada en el PEAS.</div></div>
       <div id="peasAlternatives" class="peas-alternatives"></div>`;
@@ -122,57 +122,162 @@
   function buildManualHits(q,limit=5){
     try{ return (window.manualRecords||manualRecords||[]).filter(r=>typeof manualAllowedForSearch==='function'?manualAllowedForSearch(r):true).map(r=>{const body=typeof manualBody==='function'?manualBody(r):(r.text||r.body||''); const title=typeof manualTitle==='function'?manualTitle(r):(r.title||r.heading||'Manual'); const kind=typeof manualKind==='function'?manualKind(r):(r.kind||'Manual'); const searchText=[title,kind,body,r.keywords].join(' '); const sc=textScore(searchText,q)+specificTermBoost(searchText,q)+titleTermBoost(title,q); return {...r,_title:title,_kind:kind,_body:body,_score:sc};}).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit); }catch(e){return [];} }
   function buildListaHits(q,limit=5){
-    try{ return (window.data||data||[]).map(r=>{const sc=textScore([r.ID,r.LISTA,r['TECNOLOGÍA'],r['COBERTURA'],r['CONDICIONES / EXCEPCIONES'],r['PALABRAS CLAVE']].join(' '),q); return {...r,_score:sc};}).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit); }catch(e){return [];} }
-  function oncologyIntent(q){return /\b(oncol|cancer|tumor|neoplas|quimio|radioterap|pet\s*scan|anatomia\s*patologica)/.test(norm(q));}
-  function capRecordUrl(r){
-    const hasCustom=Object.prototype.hasOwnProperty.call(r||{},'pdf');
-    const base=hasCustom?r.pdf:'static/docs/capacitacion-lineamientos-convenios-2026.pdf';
-    if(!base)return '';
-    const page=r.pagelink||String(r.pagina||'').split(' ')[0];
-    return page?`${base}#page=${page}`:base;
+    try{
+      const iafa=darbotDetectedIaFA(q);
+      return (window.data||data||[])
+        .filter(r=>!iafa || darbotIaFATextMatches([r['COMPAÑÍA'],r['SUB CIA']].join(' '),iafa))
+        .map(r=>{const sc=textScore([r['COMPAÑÍA'],r['SUB CIA'],r.ID,r.LISTA,r['TECNOLOGÍA'],r['COBERTURA'],r['CONDICIONES / EXCEPCIONES'],r['PALABRAS CLAVE'],r['MEDICAMENTOS TEXTO']].join(' '),q)+titleTermBoost(r['TECNOLOGÍA']||'',q); return {...r,_score:sc};})
+        .filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,Math.max(limit,12));
+    }catch(e){return [];}
+  }
+  function oncologyIntent(q){
+    const n=norm(q);
+    return /\b(oncol|oncologic|cancer|canceroso|tumor|neoplas|carcinom|metast|melanom|leucemi|linfom|quimio|radioterap|inmunoterap|terapia\s*dirigida|pet\s*scan|pet-?ct|anatomia\s*patologica|diagnostico\s*oncologic|tratamiento\s*oncologic|hematolog.*oncolog)/.test(n);
+  }
+  function oncologyGuardHtml(){
+    return `<div class="answer-verdict oncology-guard-compact"><span>Validación obligatoria</span><h3>Validar con Auditoría Médica</h3><p>Consulta relacionada con oncología o diagnóstico oncológico. Darbot puede ubicar sustento, pero la decisión de cobertura, autorización, exclusión, Carta de Garantía o facturación debe validarse con Auditoría Médica.</p></div>`;
+  }
+  function capRecordUrl(r){ return ''; }
+  // v5.81: motor de consulta sobre las preguntas y reglas reales del Maestro 2026.
+  // Evita coincidencias accidentales por palabras como "cobertura", "EPS" o la IAFA.
+  const trainingStop = new Set(['cual','cuales','que','quien','quienes','cuando','como','donde','cuanto','cuantos','hay','tiene','tienen','tengo','tener','cubre','cubren','cobertura','cubierto','cubierta','corresponde','aplica','aplican','aplicable','para','sobre','desde','hasta','ante','durante','esta','estan','este','estos','las','los','una','uno','unos','unas','por','con','sin','del','los','debe','deben','debo','puede','pueden','quiero','saber','necesito','favor','de','el','la','al','en','un','es','son','ser','sea','lo','se','le','me','mi','su','sus','hace','hacer','paciente','asegurado','asegurada','atencion','atenciones','eps','seguros','seguro','iafa','rimac','pacifico','mapfre','positiva','sanitas','ggss','garantia','salud','fesalud','chubb','bcrp','prestacion','procedimiento','hospital','clinica','qué']);
+  function trainingWords(text){
+    return [...new Set(norm(text).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!trainingStop.has(w)).map(w=>{
+      const endings=['amientos','amiento','aciones','acion','encias','encia','ales','icos','icas','icos','mente','ados','adas','ado','ada','iones','ion','cion','es','as','os','s'];
+      const synonyms={tiempo:'periodo',esperar:'espera',esperando:'espera',consult:'atencion',consultas:'atencion',consultar:'atencion',atenciones:'atencion',cubrir:'cobertura',cubren:'cobertura',cubre:'cobertura'};
+      if(synonyms[w])return synonyms[w];
+      for(const x of endings){if(w.length>x.length+4&&w.endsWith(x))return w.slice(0,-x.length);}
+      return w;
+    }))];
+  }
+  function trainingCompany(r){return clean([r.iafas||r.iafa,r.producto,r.sub_iafa].filter(Boolean).join(' '));}
+  function trainingProductMatch(r,q){
+    const n=norm(q), p=norm([r.producto,r.sub_iafa].join(' '));
+    const eps=/\beps\b/.test(n), seguros=/\bseguros?\b|\bamf\b/.test(n);
+    if(eps&&!seguros && /\bseguros?\b|\bamf\b/.test(p) && !/\beps\b/.test(p))return false;
+    if(seguros&&!eps && /\beps\b/.test(p) && !/\bseguros?\b|\bamf\b/.test(p))return false;
+    return true;
+  }
+  function trainingCandidateScore(r,q){
+    const question=clean(r.pregunta||'');
+    const nq=norm(q).replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
+    const ntitle=norm(question).replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
+    if(!question||!nq)return 0;
+    const qa=trainingWords(q), title=trainingWords([question,r.tema,r.aliases].join(' '));
+    const hits=qa.filter(t=>title.some(a=>a===t||a.startsWith(t)||t.startsWith(a)));
+    if(!qa.length||!hits.length)return 0;
+    // Evitar falsos positivos: exige compartir el núcleo de la pregunta y no solo un término genérico.
+    if(qa.length>=3 && hits.length<2)return 0;
+    if(qa.length>=2 && hits.length/qa.length<0.50)return 0;
+    const qaSet=qa.length, tSet=Math.max(1,title.length);
+    let score=Math.round((hits.length/qaSet)*180+(hits.length/tSet)*90+hits.length*22);
+    if(nq===ntitle)score+=8000;
+    else if(nq.length>18&&(ntitle.includes(nq)||nq.includes(ntitle)))score+=3000;
+    const qn=norm(q), tn=norm([r.pregunta,r.tema,r.aliases].join(' '));
+    if(/\burgenc/.test(qn)&&!/\burgenc/.test(tn))return 0;
+    if(/emergenc.*medic/.test(qn) && /emergenc.*accident/.test(tn) && !/emergenc.*medic/.test(tn))return 0;
+    if(/emergenc.*accident/.test(qn) && /emergenc.*medic/.test(tn) && !/emergenc.*accident/.test(tn))return 0;
+    if(/continuaci|continuidad/.test(qn)&&!/continuaci|continuidad/.test(tn))return 0;
+    if(/\bplazo\b|\btiempo\b|\bcuanto\b|\bduraci/.test(qn) && !/plazo|tiempo|cuando|cuanto|dias|meses|duraci|vigencia/.test(tn))score-=120;
+    if(/\bfactur/.test(qn)!==/\bfactur/.test(tn))score-=130;
+    for(const [key,re] of [['emergencia accidental',/emergenc.*accident/],['emergencia medica',/emergenc.*medic/],['carta de garantia',/carta.*garantia/],['continuidad',/continuaci|continuidad/],['niño sano',/nino sano/],['facturacion',/factur/],['sctr',/\bsctr\b/],['siteds',/\bsiteds\b/]]){
+      if(re.test(qn)){if(re.test(tn))score+=190;else if(key.startsWith('emergencia')&&/emergenc/.test(tn))score-=350;}
+    }
+    if(/\beps\b/.test(qn)&&/\beps\b/.test(norm([r.producto,r.sub_iafa].join(' '))))score+=110;
+    if(/\bseguros?\b|\bamf\b/.test(qn)&&/\bseguros?\b|\bamf\b/.test(norm([r.producto,r.sub_iafa].join(' '))))score+=110;
+    return score;
   }
   function buildCapHits(q,limit=4){
     try{
-      const base=(window.CAPACITACIONES_QA&&window.CAPACITACIONES_QA.length)?window.CAPACITACIONES_QA:(window.CAPACITACIONES||[]);
-      if(oncologyIntent(q))return base.filter(r=>r.id==='QA-009').map(r=>({...r,_score:100000}));
-      return base.map(r=>{
-        const question=r.pregunta||r.tema||'';
-        const aliases=String(r.aliases||'').split('|').filter(Boolean);
-        const searchText=[question,r.respuesta,r.accion,r.revisar,r.alerta,r.grupo,r.keywords,r.tema,r.resumen,r.requisitos,...aliases].filter(Boolean).join(' ');
-        let sc=textScore(searchText,q)+titleTermBoost(question,q)+specificTermBoost(searchText,q);
-        const nq=norm(q).replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
-        const nqCompact=nq.replace(/\b(que|qué|es|un|una|el|la|los|las|de|del|para|por|cuanto|cuánto|cuantos|cuántos|cuanta|cuánta|cuantas|cuántas)\b/g,' ').replace(/\s+/g,' ').trim();
-        [question,...aliases].forEach(a=>{
-          const na=norm(a).replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
-          const naCompact=na.replace(/\b(que|es|un|una|el|la|los|las|de|del|para|por|cuanto|cuantos|cuanta|cuantas)\b/g,' ').replace(/\s+/g,' ').trim();
-          if(nq && na===nq) sc+=5000;
-          else if(nqCompact && naCompact && (naCompact.includes(nqCompact)||nqCompact.includes(naCompact))) sc+=2200;
-        });
-        return {...r,_score:sc};
-      }).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit);
+      const base=Array.isArray(window.CAPACITACIONES_MAESTRO)?window.CAPACITACIONES_MAESTRO:[];
+      const iafa=darbotDetectedIaFA(q);
+      return base.filter(r=>String(r.tipo_registro||'CAPACITACION').toUpperCase()!=='FUENTE')
+        .filter(r=>!iafa||darbotIaFATextMatches(trainingCompany(r),iafa))
+        .filter(r=>trainingProductMatch(r,q))
+        .map(r=>({...r,_score:trainingCandidateScore(r,q)}))
+        .filter(r=>r._score>=110)
+        .sort((a,b)=>b._score-a._score||String(a.pregunta||'').localeCompare(String(b.pregunta||''),'es'))
+        .slice(0,limit);
     }catch(e){return [];}
   }
+  // v5.50: El maestro de Exclusiones utiliza solo los seis encabezados vigentes.
+  // Nunca interpretar ausencia de coincidencia como cobertura.
   function buildExclusionHits(q,limit=6){
     try{
-      return (window.EXCLUSIONES_IAFAS||[]).map(r=>{
-        const text=[r.id,r.tipo,r.grupo,r.iafas,r.resumen,r.regla,r.keywords].join(' ');
-        const sc=textScore(text,q)+specificTermBoost(text,q)+titleTermBoost(r.grupo,q);
-        return {...r,_score:sc};
-      }).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit);
-    }catch(e){return [];}
+      const iafa=darbotDetectedIaFA(q);
+      const terms=darbotSubjectTerms(q);
+      if(!terms.length) return [];
+      return (window.EXCLUSIONES_IAFAS||[])
+        .filter(r=>!iafa || darbotIaFATextMatches(r.IAFA||'',iafa))
+        .map(r=>{
+          const subject=[r.Concepto,r['Excepción de la Exclusión']].join(' ');
+          const all=[r.IAFA,r.Concepto,r['Clasificación'],r['Segmentación'],r['Excepción de la Exclusión'],r['PDF fuente']].join(' ');
+          const matched=terms.filter(t=>norm(subject).includes(t));
+          const titleMatches=terms.filter(t=>norm(r.Concepto||'').includes(t));
+          const sc=matched.length?textScore(all,q)+specificTermBoost(subject,q)+titleTermBoost(r.Concepto,q)+matched.length*700+titleMatches.length*10000:0;
+          return {...r,grupo:r.Concepto,iafas:r.IAFA,tipo:r['Clasificación'],resumen:r['Excepción de la Exclusión']||'No especificada en la fuente',regla:r['Segmentación'],_score:sc};
+        }).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit);
+    }catch(e){return []}
+  }
+  function buildProcessHits(q,limit=5){
+    if(!moduleAllowed('procesos'))return [];
+    const n=norm(q), subject=darbotSubjectTerms(q);
+    if(!/proceso|procedimiento|auditori|convenio|gerencia|documental/.test(n) || !subject.length)return [];
+    const items=[];
+    for(const [area,buckets] of Object.entries(window.PROCESS_DOCS||{})){
+      for(const [type,docs] of Object.entries(buckets||{})){
+        if(!Array.isArray(docs))continue;
+        docs.forEach(d=>{
+          const title=clean(d.name),body=clean(d.excerpt||''),hay=norm([area,title,body].join(' '));
+          const hits=subject.filter(t=>hay.includes(t));
+          if(!hits.length)return;
+          const score=hits.length*550+titleTermBoost(title,q)+textScore([title,area].join(' '),q);
+          items.push({type:'PROCESOS',label:'Procesos de Gerencia',title,doc:`${area} · ${type}`,text:body.slice(0,1800)||'Revisar documento de origen.',url:d.url||'',score});
+        });
+      }
+    }
+    return items.sort((a,b)=>b.score-a.score).slice(0,limit);
+  }
+  function buildCie10Hits(q,limit=5){
+    if(!moduleAllowed('cie10'))return [];
+    const rows=window.CIE10_MINSA_DATA||[];
+    const raw=clean(q), nq=norm(q);
+    const code=(raw.match(/\b[A-Z][0-9]{2}(?:\.?[0-9A-Z]{1,2})?\b/i)||[])[0];
+    if(!code && !/cie.?10|diagnostico|codigo minsa|dx\b/.test(nq))return [];
+    const needle=code?code.toUpperCase().replace('.',''):norm(raw.replace(/cie.?10|diagnostico|codigo minsa|dx/gi,'')).trim();
+    if(!needle)return [];
+    return rows.filter(r=>code?String(r.code||'').toUpperCase().replace('.','').startsWith(needle):norm([r.description,r.code].join(' ')).includes(needle))
+      .slice(0,limit).map(r=>({type:'CIE10',label:'CIE-10 MINSA',title:`${r.code} · ${r.description}`,text:[r.level,r.chapter,r.group,r.category].filter(Boolean).join(' · '),doc:'Catálogo CIE-10 MINSA cargado en el Hub',score:2500}));
   }
   function activeSource(){
     return btn?.dataset?.intelSource||'ALL';
   }
+  function moduleAllowed(id){
+    try{return typeof window.canPage==='function'?window.canPage(id):true;}catch(_e){return true;}
+  }
+  function sourceModule(src){return ({PEAS:'peas',MANUAL:'manual',LISTAS:'buscador',EXC:'exclusiones',CAP:'capacitaciones',FACTORES:'factores',HONORARIOS:'honorarios'})[src]||'';}
   function sourceAllowed(src){
+    const mod=sourceModule(src);
+    if(mod&&!moduleAllowed(mod))return false;
     const active=activeSource();
     return active==='ALL'||active===src;
   }
+  function operationalTrainingIntent(q){
+    const n=norm(q);
+    return /emergencia accidental|continuacion(?:es)? de emergencia accidental|continuidad de emergencia accidental|accidentes? de estudiantes?|accidentes? personales?|sctr|siteds|carencia|latencia|post hospital|postoperator|post operator|niño sano|nino sano|copago|deducible|coaseguro|tiempo de espera|maternidad|prenatal|postnatal/.test(n);
+  }
+  function explicitManualIntent(q){
+    const n=norm(q);
+    return /manual|norma(?:s)? de factur|factur|cobro|cobr|honorari|tarifa|recargo|porcentaje|instrumentista|ayudante|anestesiolog|cirujano|obstetriz|fallec|ingreso|egreso|estancia|injerto|epicrisis/.test(n);
+  }
   function manualIntent(q){
-    return /honorari|factur|manual|manuales|norma|cobro|cobr|instrumentista|ayudante|anestesiolog|quirurg|cirujano|obstetriz|obstetra|habitaci|interconsulta|farmacia|alta|auditor|emergenc|sala|reposo|clinica|cl[ií]nica|gasto|tarifa|recargo|nocturn|feriad|turno|paga|pago|porcentaje|adicional|adicion|fallec|ingreso|egreso|estancia|hora|horas|injerto|oseo|cardiolog|intervencionista|\buci\b|cuidados intensivos|unidad de cuidados intensivos|quemad|epicrisis/.test(norm(q));
+    const n=norm(q);
+    if(operationalTrainingIntent(n) && !explicitManualIntent(n)) return false;
+    return /honorari|factur|manual|manuales|norma|cobro|cobr|instrumentista|ayudante|anestesiolog|quirurg|cirujano|obstetriz|obstetra|habitaci|interconsulta|farmacia|sala|reposo|clinica|cl[ií]nica|gasto|tarifa|recargo|nocturn|feriad|turno|paga|pago|porcentaje|adicional|adicion|fallec|ingreso|egreso|estancia|hora|horas|injerto|oseo|cardiolog|intervencionista|\buci\b|cuidados intensivos|unidad de cuidados intensivos|quemad|epicrisis/.test(n);
   }
   function peasIntent(q){
-    return /(^|\s)(peas|cie|cie-10|diagnost|dx|apendic|diabetes|hipertension|recien nacido|condicion asegurable|tamizaje|parto|embarazo|neonato|cancer|vih|sida|malaria|tuberculosis)(\s|$)/.test(norm(q));
+    const n=norm(q);
+    return /\bpeas\b|\bcie(?:-10)?\b|\bdx\b|diagnost|apendic|diabetes|hipertension|recien nacido|condicion asegurable|tamizaje|\bparto\b|embarazo|neonato|cancer|\bvih\b|\bsida\b|malaria|tuberculosis/.test(n);
   }
   function sourceQuote(m){
     if(!m) return '';
@@ -220,6 +325,8 @@
   function miniIntent(q){
     const n=norm(q);
     if(oncologyIntent(q)) return {key:'cap',label:'Auditoría Médica'};
+    if(/factor(?:es)?|factor honorario|factor servicio|plan salud|regla convenio/.test(n)) return {key:'factores',label:'Factores IAFAS'};
+    if(/honorari|instrumentista|anestesiolog|ayudante|unidades|tarifario maestro/.test(n)) return {key:'honorarios',label:'Honorarios / tarifario'};
     if(manualIntent(q)) return {key:'manual',label:'Manual de Normas'};
     if(peasIntent(q)) return {key:'peas',label:'PEAS'};
     if(/exclusion|excluido|no cubierto|no cobertura|preexist|estetica|experimental|infertil|robotica|ortesis|protesis|cpap|sctr|autolesion|extranjero|off label|digemid|fda|ema/.test(n)) return {key:'exclusion',label:'Exclusiones IAFAS'};
@@ -237,11 +344,19 @@
     if(/carencia|latencia|tiempo de espera|espera/.test(n)) add('carencia','Carencia / latencia','carencia latencia tiempo de espera',98);
     if(/siteds/.test(n)) add('siteds','SITEDS','SITEDS elegibilidad cobertura',96);
     if(/copago|deducible|coaseguro/.test(n)) add('copago','Copago / deducible','copago deducible coaseguro',90);
-    if(/peas|cie|cie-10|diagnost|apendic|diabetes|hipertension|parto|embarazo|neonato|cancer|vih|tuberculosis/.test(n)) add('peas','PEAS / condición asegurable',q,93);
-    if(/factur|honorari|cobro|tarifa|recargo|instrumentista|anestesiolog|ayudante|quirurg|uci|habitaci|farmacia|epicrisis/.test(n)) add('manual','Facturación / norma',q,94);
-    if(/exclusion|excluido|no cubierto|preexist|experimental|estetica|infertil|robotica|off label|sctr/.test(n)) add('exclusion','Exclusión / restricción',q,97);
+    if(/\bpeas\b|\bcie(?:-10)?\b|\bdiagnost|\bapendic|\bdiabetes\b|\bhipertension\b|\bparto\b|\bembarazo\b|\bneonato\b|\bcancer\b|\bvih\b|\btuberculosis\b/.test(n)) add('peas','PEAS / condición asegurable',q,93);
+    if(/factur|cobro|tarifa|recargo|uci|habitaci|farmacia|epicrisis/.test(n)) add('manual','Facturación / norma',q,94);
+    if(/factor(?:es)?|factor honorario|factor servicio|plan salud|regla convenio/.test(n)) add('factores','Factores IAFAS',q,99);
+    if(/honorari|instrumentista|anestesiolog|ayudante|unidades|unidad(?:es)? tarifaria|tarifario maestro|pago (?:del )?cirujano|factor honorario/.test(n)) add('honorarios','Honorarios / tarifario',q,98);
+    if(/exclusion|excluid|no cubiert|preexist|experimental|estetica|infertil|robotica|off label|sctr/.test(n)) add('exclusion','Exclusión / restricción',q,97);
     if(/rimac|pacifico|mapfre|sanitas|positiva|garantia de salud|ggss/.test(n)) add('iafa','IAFA / producto',q,88);
     if(/cobertura|cubiert|prestacion|tecnologia|lista/.test(n)) add('cobertura','Cobertura / prestación',q,91);
+    // Búsqueda por un concepto sin escribir necesariamente «exclusión».
+    if(!facets.some(f=>f.key==='exclusion') && moduleAllowed('exclusiones')){
+      const subjectTokens=darbotSubjectTerms(q).filter(t=>t.length>=4);
+      if(subjectTokens.length && (window.EXCLUSIONES_IAFAS||[]).some(r=>subjectTokens.some(t=>norm(r.Concepto||'').includes(t))))
+        add('exclusion','Exclusiones IAFAS',q,85);
+    }
     if(!facets.length) add('general','Consulta general',q,70);
     return facets.sort((a,b)=>b.priority-a.priority);
   }
@@ -255,6 +370,132 @@
     }
     return [...new Set(variants.map(clean).filter(Boolean))].slice(0,10);
   }
+  // v5.89: reconocimiento de IAFA basado en el maestro, sin lista parcial de compañías.
+  // Los alias institucionales son equivalencias de nombres, no reglas de cobertura.
+  let darbotIaFADictCache=null;
+  let darbotIaFADictSource=null;
+  function darbotIaFADictionary(){
+    const rows=Array.isArray(window.CAPACITACIONES_MAESTRO)?window.CAPACITACIONES_MAESTRO:[];
+    if(darbotIaFADictCache && darbotIaFADictSource===rows)return darbotIaFADictCache;
+    const aliases={
+      rimac:['rimac','rimac eps','rimac seguros'],
+      pacifico:['pacifico','pacifico eps','pacifico seguros'],
+      mapfre:['mapfre','mapfre eps','mapfre seguros'],
+      'la positiva':['la positiva','positiva','la positiva eps','la positiva seguros'],
+      sanitas:['sanitas','sanitas eps'],
+      'garantia de salud':['garantia de salud','ggss','family hope','edad dorada'],
+      fesalud:['fesalud'],
+      chubb:['chubb'],
+      bcrp:['bcrp','fe bcrp','fondo de empleados bcrp','fondo de empleados del bcrp']
+    };
+    const companies=[...new Set(rows.map(r=>clean(r.iafas||r.iafa||'')).filter(Boolean))]
+      .filter(x=>norm(x)!=='todas las iafas');
+    darbotIaFADictSource=rows;
+    darbotIaFADictCache=companies.map(name=>{
+      const key=norm(name);
+      const all=[name,...(aliases[key]||[])];
+      return {key,label:name,aliases:[...new Set(all.map(x=>norm(x).trim()).filter(Boolean))]};
+    }).sort((a,b)=>Math.max(...b.aliases.map(x=>x.length))-Math.max(...a.aliases.map(x=>x.length)));
+    return darbotIaFADictCache;
+  }
+  function darbotDetectedIaFA(q){
+    const n=norm(q||'');
+    const dictionary=darbotIaFADictionary();
+    let found=null;
+    for(const item of dictionary){
+      const aliases=[...item.aliases].sort((a,b)=>b.length-a.length);
+      for(const alias of aliases){
+        const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        const regex=new RegExp('(^|[^a-z0-9])'+escaped+'(?=$|[^a-z0-9])','gi');
+        let match;
+        while((match=regex.exec(n))){
+          const position=match.index+(match[1]||'').length;
+          // La IAFA mencionada al final prevalece ante vocabulario clínico incidental
+          // (por ejemplo, «AP positiva ... Rímac»).
+          if(!found||position>found.position||(position===found.position&&alias.length>found.alias.length))
+            found={item,alias,position};
+        }
+      }
+    }
+    if(!found)return null;
+    return {key:found.item.key,label:found.item.label};
+  }
+  function darbotIaFATextMatches(text,iafa){
+    if(!iafa)return true;
+    const n=norm(text||'');
+    const item=darbotIaFADictionary().find(x=>x.key===iafa.key);
+    if(!item)return false;
+    // Comparar el nombre institucional completo, no menciones incidentales de otra IAFA.
+    return item.aliases.some(alias=>{
+      const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      return new RegExp('(^|[^a-z0-9])'+escaped+'(?=$|[^a-z0-9])','i').test(n);
+    });
+  }
+  function darbotSubjectTerms(q){
+    const stop=new Set(['paciente','requiere','necesita','necesito','cubierta','cubierto','cubre','cobertura','excluida','excluido','exclusion','exclusiones','excepcion','excepciones','hay','incluida','incluido','peas','antes','decirle','decir','revisar','debo','debe','puede','podria','podría','esta','este','esto','para','pero','como','carta','garantia','autorizacion','iafa','eps','seguro','seguros','rimac','pacifico','mapfre','sanitas','positiva','prestacion','prestaciones','procedimiento','procedimientos','plan','producto','vigencia','programada','programado','cirugia','cirugía','atencion','atención']);
+    const arr=tokens(q).map(t=>norm(t).replace(/[^a-z0-9-]/g,'')).filter(t=>t.length>=4&&!stop.has(t));
+    const alias=[];
+    const n=norm(q);
+    if(/resonancia|\brmn\b/.test(n))alias.push('resonancia','magnetica','rmn');
+    if(/tomograf|\btac\b/.test(n))alias.push('tomografia','tomografia','tac');
+    return [...new Set([...arr,...alias])];
+  }
+  function darbotCardHasSubject(card,q){
+    const terms=darbotSubjectTerms(q);
+    if(!terms.length)return false;
+    const h=norm([card.title,card.text,card.doc,card.company,card.iafa].join(' '));
+    return terms.some(t=>h.includes(t));
+  }
+  function darbotGenericPeasQuestion(q){
+    const n=norm(q);
+    if(!/\bpeas\b/.test(n))return false;
+    if(/\b[a-z]\d{2}(?:\.\d+)?\b/i.test(q))return false;
+    if(/(que|qué) debo revisar|antes de decir|antes de informar|una prestacion|una prestación/.test(n))return true;
+    return darbotSubjectTerms(q).length===0;
+  }
+  function darbotOperationalGuardrail(q,analysis){
+    const n=norm(q), cards=analysis?.cards||[];
+    const iafa=darbotDetectedIaFA(q);
+    const asksCoverage=/cubre|cubiert|cobertura|requiere carta|carta de garantia|\bcg\b/.test(n);
+    const asksReview=/(que|qué) debo revisar|antes de decir|antes de informar|que revisar/.test(n);
+    const mentionsExclusion=/exclusion|excluid|no cubiert/.test(n);
+    const mentionsPeas=/\bpeas\b/.test(n);
+    if(asksReview && mentionsExclusion && mentionsPeas){
+      const who=iafa?` para ${iafa.label}`:'';
+      return `<p><b>No corresponde concluir “sin cobertura” todavía${esc2(who)}.</b></p><p>Antes de comunicarlo al paciente, valida en este orden:</p><ol><li>Identifica la <b>prestación/procedimiento exacto</b>, diagnóstico o CIE-10 y tipo de atención.</li><li>Confirma que la exclusión encontrada corresponda a la <b>misma IAFA, producto/plan y vigencia</b>.</li><li>Revisa si el caso está comprendido en <b>PEAS</b> y si existe una precisión, intervención o prestación aplicable.</li><li>Busca <b>excepciones</b>: continuidad, SCTR, beneficio específico, programa, póliza o condición contractual.</li><li>Contrasta finalmente con el documento específico vigente antes de responder.</li></ol><p class="darwen-note">Darbot no mostrará una condición PEAS aleatoria cuando no se haya indicado diagnóstico, CIE-10 o prestación concreta.</p>`;
+    }
+    if(mentionsExclusion && darbotSubjectTerms(q).length){
+      const exactExc=cards.find(c=>c.type==='EXC' && darbotCardHasSubject(c,q) && (!iafa || darbotIaFATextMatches([c.iafa,c.doc,c.text].join(' '),iafa)));
+      if(exactExc){
+        return `<p><b>Encontré una alerta de exclusión relacionada${iafa?` para ${esc2(iafa.label)}`:''}:</b> ${esc2(exactExc.title)}.</p><p>${esc2(clean(exactExc.text).slice(0,520))}</p><p class="darwen-note"><b>Fuente:</b> ${esc2(exactExc.doc)}. No la conviertas en rechazo definitivo sin validar producto/plan, vigencia y excepciones aplicables.</p>`;
+      }
+    }
+    if(!asksCoverage)return '';
+    const subjects=darbotSubjectTerms(q);
+    if(!subjects.length){
+      return `<p><b>No puedo confirmar la cobertura con esa descripción todavía.</b></p><p>${iafa?`Identifiqué <b>${esc2(iafa.label)}</b>, pero `:''}falta el <b>nombre exacto del procedimiento/prestación</b> y el <b>plan o producto</b>. “Cirugía programada” por sí sola puede corresponder a reglas distintas.</p><p class="darwen-note">Prefiero pedir el dato faltante antes que usar una coincidencia de otra prestación como respuesta.</p>`;
+    }
+    const iafaCards=cards.filter(c=>['LISTAS','EXC','CAP'].includes(c.type) && (!iafa || darbotIaFATextMatches([c.company,c.iafa,c.doc,c.text].join(' '),iafa)) && darbotCardHasSubject(c,q));
+    const listCandidates=iafaCards.filter(c=>c.type==='LISTAS');
+    let list=null;
+    if(listCandidates.length){
+      const nq=norm(q), genericRmn=/resonancia|\brmn\b/.test(nq) && !/cardiac|mama|prostat|cerebr|rodilla|columna|pelvis|hombro|cadera|abdomen|torax|tórax/.test(nq);
+      if(genericRmn) list=listCandidates.find(c=>/resonancias? y tomografias|resonancias?\s*\/?\s*tomografias/i.test(norm(c.title||'')))||null;
+      if(!list){
+        const st=darbotSubjectTerms(q);
+        list=[...listCandidates].sort((a,b)=>st.filter(t=>norm([b.title,b.text].join(' ')).includes(t)).length-st.filter(t=>norm([a.title,a.text].join(' ')).includes(t)).length)[0];
+      }
+    }
+    if(list){
+      const parts=[];
+      if(list.coverage)parts.push(`<b>Cobertura registrada:</b> ${esc2(list.coverage)}`);
+      if(list.requiresCg)parts.push(`<b>Carta de Garantía:</b> ${esc2(list.requiresCg)}`);
+      if(list.conditions)parts.push(`<b>Condiciones/excepciones:</b> ${esc2(list.conditions)}`);
+      return `<p><b>${esc2(list.title)}</b>${iafa?` · ${esc2(iafa.label)}`:''}</p><p>${parts.join('<br>')||esc2(list.text)}</p><p class="darwen-note"><b>Fuente:</b> ${esc2(list.doc)}. Validar además plan/producto y vigencia antes de comunicar una conclusión definitiva.</p>`;
+    }
+    const manual=cards.find(c=>c.type==='MANUAL' && darbotCardHasSubject(c,q));
+    return `<p><b>No encontré una fuente específica de cobertura${iafa?` para ${esc2(iafa.label)}`:''} que coincida suficientemente con “${esc2(subjects.slice(0,3).join(' / '))}”.</b></p>${manual?`<p>Sí encontré una regla operativa relacionada en el Manual: ${esc2(clean(manual.text).slice(0,300))}</p><p class="darwen-note"><b>Fuente complementaria:</b> ${esc2(manual.doc)}. Esta regla no confirma por sí sola la cobertura contractual.</p>`:''}<p>Para cerrar la respuesta necesito el <b>plan/producto</b> y, si aplica, la denominación exacta del procedimiento o código.</p>`;
+  }
   function darbotSourcePriority(type,facets){
     const keys=new Set(facets.map(f=>f.key));
     let boost=0;
@@ -263,6 +504,8 @@
     if(type==='PEAS' && keys.has('peas')) boost+=2400;
     if(type==='EXC' && keys.has('exclusion')) boost+=2500;
     if(type==='LISTAS' && (keys.has('cobertura')||keys.has('cg'))) boost+=1800;
+    if(type==='FACTORES' && keys.has('factores')) boost+=2700;
+    if(type==='HONORARIOS' && keys.has('honorarios')) boost+=2600;
     return boost;
   }
   function darbotCardRelevance(card,q,facets){
@@ -274,14 +517,26 @@
     let relevance=hitTerms.length*520;
     const phrases=['emergencia accidental','carta de garantia','tiempo de espera','control post hospitalario','control postoperatorio','hospitalizacion','preexistencia','carencia','siteds'];
     phrases.forEach(ph=>{if(nq.includes(ph)&&haystack.includes(ph))relevance+=1400;});
+    if(card.type==='PROCESOS') return 1800;
+    if(card.type==='CIE10') return 3200;
     if(card.type==='PEAS' && !keys.has('peas')) return -1;
     if(card.type==='MANUAL' && !keys.has('manual')) return -1;
     if(card.type==='EXC' && !keys.has('exclusion')) return -1;
+    if(card.type==='EXC' && keys.has('exclusion')){ const st=darbotSubjectTerms(q); if(st.length && !darbotCardHasSubject(card,q)) return -1; }
     if(card.type==='LISTAS' && !(keys.has('cobertura')||keys.has('cg'))) return -1;
+    if(card.type==='LISTAS' && (keys.has('cobertura')||keys.has('cg'))){ const st=darbotSubjectTerms(q); if(!st.length || !darbotCardHasSubject(card,q)) return -1; }
+    if(card.type==='FACTORES' && !keys.has('factores')) return -1;
+    if(card.type==='HONORARIOS' && !keys.has('honorarios')) return -1;
     if(card.type==='CAP'){
+      const diafa=darbotDetectedIaFA(q);
+      if(diafa && card.iafa && !/institucional|general/i.test(card.iafa) && !darbotIaFATextMatches(card.iafa,diafa)) return -1;
+      if((keys.has('cobertura')||keys.has('cg')) && !keys.has('hospitalizacion') && !keys.has('emergencia')){ const st=darbotSubjectTerms(q); if(!st.length || !darbotCardHasSubject(card,q)) return -1; }
       const operational=keys.has('emergencia')||keys.has('hospitalizacion')||keys.has('cg')||keys.has('carencia')||keys.has('siteds')||keys.has('copago')||keys.has('iafa');
       if(operational && hitTerms.length===0 && relevance<1200)return -1;
     }
+    const detectedIaFA=darbotDetectedIaFA(q);
+    if(detectedIaFA && ['LISTAS','EXC','FACTORES'].includes(card.type) && !darbotIaFATextMatches([card.company,card.iafa,card.doc,card.text].join(' '),detectedIaFA)) return -1;
+    if(card.type==='PEAS' && darbotGenericPeasQuestion(q)) return -1;
     const iafa=(nq.match(/\b(rimac|pacifico|mapfre|sanitas|positiva|ggss)\b/)||[])[1];
     if(iafa){
       if(haystack.includes(iafa)) relevance+=2600;
@@ -292,6 +547,65 @@
     return relevance;
   }
 
+  function darbotFactorHits(q,limit=8){
+    const rows=window.FACTORES_IAFAS_DATA||[];
+    const nq=norm(q), terms=tokens(q).filter(t=>t.length>=3);
+    return rows.map(r=>{
+      const text=[r.IAFA,r.NOMBRE_REGLA,r.NOMBRE_CONVENIO,r.TIPO_CONVENIO,r.NOMBRE_PLAN_SALUD,r.ESTADO,r['FACTOR HONORARIO'],r['FACTOR SERVICIO']].join(' ');
+      const nt=norm(text); let score=0;
+      terms.forEach(t=>{if(nt.includes(t))score+=220;});
+      if(nq.includes(norm(r.IAFA||'')) && norm(r.IAFA||'').length>3)score+=1800;
+      if(/factor honorario/.test(nq))score+=String(r['FACTOR HONORARIO']??'').trim()?700:0;
+      if(/factor servicio/.test(nq))score+=String(r['FACTOR SERVICIO']??'').trim()?700:0;
+      if(String(r.CONVENIO_ACTIVO||'').toUpperCase()==='ACTIVO')score+=180;
+      if(String(r.ESTADO||'').toUpperCase()==='ACTIVO')score+=160;
+      return {...r,_score:score};
+    }).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit);
+  }
+  function darbotHonorarioHits(q,limit=8){
+    const rows=window.HONORARIOS_PROCEDIMIENTOS||[];
+    const nq=norm(q), terms=tokens(q).filter(t=>t.length>=3);
+    const code=(String(q||'').match(/\b\d{4,6}\b/)||[])[0]||'';
+    return rows.map(r=>{
+      const text=[r.codigo,r.nombre,r.especialidad].join(' '), nt=norm(text); let score=0;
+      if(code && String(r.codigo)===code)score+=6000;
+      terms.forEach(t=>{if(nt.includes(t))score+=300;});
+      if(nq.includes(norm(r.nombre||'')) && norm(r.nombre||'').length>8)score+=2500;
+      return {...r,_score:score};
+    }).filter(r=>r._score>0).sort((a,b)=>b._score-a._score).slice(0,limit);
+  }
+  function darbotAmbiguity(q,cards,facets){
+    const n=norm(q); const top=(cards||[]).slice(0,4);
+    if(!top.length)return '';
+    const iafas=['rimac','pacifico','mapfre','sanitas','positiva'];
+    const mentions=iafas.filter(x=>n.includes(x));
+    const sourceKinds=[...new Set(top.map(c=>c.type))];
+    const short=clean(q).split(/\s+/).length<=3;
+    if(short && sourceKinds.length>=2 && !mentions.length){
+      return 'La pregunta puede referirse a más de una fuente del Hub. Precisa, si aplica, la IAFA, el plan/producto o si buscas cobertura, facturación, PEAS, factores u honorarios.';
+    }
+    return '';
+  }
+  function darbotAnalyticalLocalAnswer(q,analysis){
+    const guard=darbotOperationalGuardrail(q,analysis); if(guard)return guard;
+    const cards=(analysis?.cards||[]); if(!cards.length)return '';
+    const ambiguity=darbotAmbiguity(q,cards,analysis.facets||[]);
+    if(ambiguity)return `<p><b>Necesito precisar el alcance.</b> ${esc2(ambiguity)}</p><p class="darwen-note">Mientras tanto, no asumiré una respuesta única para evitar mezclar fuentes o productos distintos.</p>`;
+    const top=cards.slice(0,5);
+    const best=top[0];
+    if(best.type==='FACTORES'){
+      return `<p><b>${esc2(best.title)}</b></p><p>${esc2(best.text)}</p><p class="darwen-note"><b>Fuente:</b> ${esc2(best.doc)}</p>`;
+    }
+    if(best.type==='HONORARIOS'){
+      return `<p><b>${esc2(best.title)}</b>: ${esc2(best.text)}</p><p class="darwen-note"><b>Fuente:</b> ${esc2(best.doc)}</p>`;
+    }
+    if(top.length>=2){
+      const bullets=top.slice(0,4).map(c=>`<li><b>${esc2(c.label)}:</b> ${esc2(c.title)} — ${esc2(clean(c.text||'').slice(0,260))}</li>`).join('');
+      const src=[...new Set(top.slice(0,4).map(c=>c.doc))].map(x=>esc2(x)).join('<br>');
+      return `<p><b>Análisis de la consulta:</b> contrasté las coincidencias más relevantes antes de responder.</p><ul>${bullets}</ul><p class="darwen-note"><b>Fuentes revisadas:</b><br>${src}</p><p class="darwen-note">Si dos fuentes parecen diferir, prevalece la fuente específica vigente para la IAFA, plan/producto y tipo de atención; Darbot no debe convertir una coincidencia general en una conclusión definitiva.</p>`;
+    }
+    return '';
+  }
   function darbotCollectEvidence(q){
     const intent=miniIntent(q);
     const facets=darbotCaseFacets(q);
@@ -309,12 +623,17 @@
     };
     variants.forEach((query,vi)=>{
       const keys=new Set(facets.map(f=>f.key));
-      if(keys.has('manual')) buildManualHits(query,8).forEach(r=>push({type:'MANUAL',label:'Manual de Normas',title:r._title,text:clean(r._body),doc:`Manual de Normas · p. ${r.page||'-'}`,url:manualPdf(r.page),score:r._score},vi));
-      if(keys.has('peas')) conditionMatches(query,8).forEach(c=>push({type:'PEAS',label:'PEAS',title:c.title,text:clean([shortDefinition(c),(c.cie10||[]).join('; '),`Prestaciones: ${proceduresForCondition(c.title).slice(0,14).map(p=>`${p.code} ${p.denomination}`).join('; ')}`].join(' | ')),condition:c,doc:`PEAS · p. ${c.page} · ${(c.cie10||[]).length} CIE-10`,url:pdf(c.page),score:c._score},vi));
-      if(keys.has('cobertura')||keys.has('cg')) buildListaHits(query,7).forEach(r=>push({type:'LISTAS',label:'Listas AB',title:r['TECNOLOGÍA'],text:clean([r['COBERTURA'],r['CONDICIONES / EXCEPCIONES']].filter(Boolean).join(' ')),doc:`Listas AB · ${r.ID} · Lista ${r.LISTA}`,score:r._score},vi));
-      if(keys.has('exclusion')) buildExclusionHits(query,7).forEach(r=>push({type:'EXC',label:'Exclusiones IAFAS',title:r.grupo,text:clean([r.resumen,r.regla,r.requisitos,r.alertas].filter(Boolean).join(' ')),doc:`${r.tipo} · ${r.iafas}`,score:r._score},vi));
-      buildCapHits(query,10).forEach(r=>push({type:'CAP',label:'Capacitación IAFAS',title:r.pregunta||r.tema||'Capacitación',text:clean([r.respuesta,r.accion,r.revisar,r.alerta,r.resumen,r.requisitos].filter(Boolean).join(' | ')),doc:r.fuente?`${r.fuente}${r.pagina?' · p. '+r.pagina:''}`:`${r.iafas||'Capacitación'} · ${r.categoria||r.grupo||''}`,url:capRecordUrl(r),score:r._score},vi));
+      if(moduleAllowed('manual')&&keys.has('manual')) buildManualHits(query,8).forEach(r=>push({type:'MANUAL',label:'Manual de Normas',title:r._title,text:clean(r._body),doc:`Manual de Normas · p. ${r.page||'-'}`,url:manualPdf(r.page),score:r._score},vi));
+      if(moduleAllowed('peas')&&keys.has('peas')) conditionMatches(query,8).forEach(c=>push({type:'PEAS',label:'PEAS',title:c.title,text:clean([shortDefinition(c),(c.cie10||[]).join('; '),`Prestaciones: ${proceduresForCondition(c.title).slice(0,14).map(p=>`${p.code} ${p.denomination}`).join('; ')}`].join(' | ')),condition:c,doc:`PEAS · p. ${c.page} · ${(c.cie10||[]).length} CIE-10`,url:pdf(c.page),score:c._score},vi));
+      if(moduleAllowed('buscador')&&(keys.has('cobertura')||keys.has('cg'))) buildListaHits(query,7).forEach(r=>push({type:'LISTAS',label:'Listas AB',title:r['TECNOLOGÍA'],text:clean([r['COBERTURA'],r['CONDICIONES / EXCEPCIONES']].filter(Boolean).join(' ')),doc:`Listas AB · ${r['COMPAÑÍA']||''} · ${r.ID} · Lista ${r.LISTA}`,company:r['COMPAÑÍA']||'',iafa:r['COMPAÑÍA']||'',coverage:r['COBERTURA']||'',requiresCg:r['REQUIERE CG']||'',conditions:r['CONDICIONES / EXCEPCIONES']||'',score:r._score},vi));
+      if(moduleAllowed('exclusiones')&&keys.has('exclusion')) buildExclusionHits(query,7).forEach(r=>push({type:'EXC',label:'Exclusiones IAFAS',title:r.Concepto,text:clean(`IAFA: ${r.IAFA} | Clasificación: ${r['Clasificación']} | Segmentación: ${r['Segmentación']} | Excepción de la exclusión: ${r['Excepción de la Exclusión']||'No especificada en la fuente'}`),doc:r['PDF fuente']||'PDF fuente no especificado',iafa:r.IAFA||'',score:r._score},vi));
+      if(moduleAllowed('factores')&&keys.has('factores')) darbotFactorHits(query,8).forEach(r=>push({type:'FACTORES',label:'Factores IAFAS',title:`${r.IAFA} · ${r.NOMBRE_PLAN_SALUD||r.NOMBRE_REGLA}`,text:clean(`Factor Honorario: ${r['FACTOR HONORARIO']||'No indicado'} | Factor Servicio: ${r['FACTOR SERVICIO']||'No indicado'} | Regla: ${r.NOMBRE_REGLA||'-'} | Estado: ${r.ESTADO||'-'}`),doc:'Factores IAFAS · base cargada en el Hub',score:r._score},vi));
+      if(moduleAllowed('honorarios')&&keys.has('honorarios')) darbotHonorarioHits(query,8).forEach(r=>push({type:'HONORARIOS',label:'Calculadora de Honorarios',title:`${r.codigo} · ${r.nombre}`,text:clean(`Unidades: ${r.unidades}. ${r.especialidad?`Especialidad: ${r.especialidad}. `:''}`),doc:r.fuente||'Tarifario Maestro 2026',score:r._score},vi));
+      if(moduleAllowed('capacitaciones')) buildCapHits(query,10).forEach(r=>push({type:'CAP',label:'Capacitación IAFAS',title:r.pregunta||r.tema||'Capacitación',text:clean([r.respuesta,r.accion,r.revisar,r.alerta,r.resumen,r.requisitos].filter(Boolean).join(' | ')),doc:r.fuente?`${r.fuente}${r.pagina?' · p. '+r.pagina:''}`:`${r.iafas||'Capacitación'} · ${r.categoria||r.grupo||''}`,iafa:r.iafas||r.iafa||'',product:r.producto||'',url:capRecordUrl(r),score:r._score},vi));
     });
+    // CIE-10: consulta específica por código o denominación, sin inventar cobertura.
+    if(moduleAllowed('procesos')) buildProcessHits(q,4).forEach(r=>push(r,0));
+    if(moduleAllowed('cie10')) buildCie10Hits(q,5).forEach(r=>push(r,0));
     const sorted=pool.filter(c=>c.score>0 && c._relevance>=0).sort((a,b)=>b.score-a.score);
     const selected=[]; const seen=new Set();
     sorted.forEach(c=>{if(selected.length<12&&!seen.has(c._key)){selected.push(c);seen.add(c._key);}});
@@ -348,6 +667,13 @@
   window.renderMiniAI=function(){
     const q=clean($id('mini_ai_q')?.value||''); const ans=$id('miniAiAnswer'), list=$id('miniAiChecklist'), src=$id('miniAiSources'); if(!ans||!list||!src)return;
     if(!q){clearMiniAI();return;}
+    if(oncologyIntent(q)){
+      if($id('miniAiCount'))$id('miniAiCount').innerText='Validación Auditoría';
+      ans.innerHTML=oncologyGuardHtml();
+      list.innerHTML='<div class="panel-head"><div><h3>Checklist operativo</h3><p>Validación obligatoria antes de responder.</p></div></div><ul><li>Confirmar diagnóstico, prestación o tratamiento oncológico exacto.</li><li>Confirmar IAFA, producto/plan y vigencia.</li><li>Revisar fuentes disponibles solo como antecedente.</li><li><b>Derivar o validar con Auditoría Médica antes de cerrar la respuesta.</b></li></ul>';
+      src.innerHTML='<div class="empty-state">Darbot no cerrará decisiones oncológicas sin validación de Auditoría Médica.</div>';
+      return;
+    }
     const {intent,cards}=miniSourceCards(q); const best=cards[0]; const summary=miniSummary(intent,best,q); if($id('miniAiCount'))$id('miniAiCount').innerText=cards.length+' fuentes';
     ans.innerHTML=`<div class="mini-ai-verdict"><span class="mini-ai-label">Mini IA local · ${esc2(intent.label)}</span><h3>${esc2(summary[0])}</h3><p>${esc2(summary[1])}</p><div class="mini-ai-badges"><span>${esc2(intent.label)}</span>${best?`<span>${esc2(best.doc)}</span>`:''}</div><p><b>Nota:</b> esta orientación se genera solo con fuentes cargadas en el Hub. La respuesta final debe validarse contra convenio, póliza, tarifario y vigencia aplicable.</p></div>`;
     list.innerHTML=`<div class="panel-head"><div><h3>Checklist operativo</h3><p>Validaciones mínimas antes de responder.</p></div></div><ul>${miniChecklist(intent).map(x=>`<li>${esc2(x)}</li>`).join('')}</ul>`;
@@ -578,6 +904,7 @@
     return rows.slice(0,limit);
   }
   function darwenDirectPeasAnswer(q){
+    if(!moduleAllowed('peas'))return '';
     const n=norm(q);
     const asksExistence=/\b(esta|figura|aparece|incluido|incluida|pertenece)\b.*\bpeas\b|\bpeas\b.*\b(esta|figura|aparece|incluido|incluida)\b/.test(n);
     const asksDx=/(diagnostico|diagnosticos|cie|cie-10)/.test(n) && /(relacion|asoci|vincul|cuales|que)/.test(n);
@@ -647,7 +974,7 @@
         ? '<p>Te entiendo. Si quieres, hacemos esto simple: dime qué necesitas resolver primero y lo ordenamos sin recargarte.</p>'
         : '<p>¡Me alegra! 😄 Entonces estamos listos. ¿Qué quieres revisar hoy?</p>';
     }
-    if(/que haces|que estas haciendo|en que andas/.test(n)) return '<p>Aquí, pendiente del Hub 😄. Puedo conversar contigo y también ayudarte a analizar coberturas, PEAS, Manual, factores, exclusiones o reglas operativas.</p>';
+    if(/que haces|que estas haciendo|en que andas/.test(n)) return '<p>Aquí, pendiente del Hub 😄. Puedo conversar contigo y ayudarte usando únicamente los módulos habilitados para tu usuario.</p>';
     if(/quien eres|como te llamas|que eres|tu nombre/.test(n)) return '<p>Soy Darbot, el asistente del IAFAS Intelligence Hub. Puedo conversar contigo con naturalidad y, cuando el tema es operativo, buscar sustento en las fuentes cargadas antes de responder.</p>';
     if(/^(?:que puedes hacer|ayuda|ayudame|como funcionas|para que sirves)[\s?.!]*$/.test(n)) return '<p>Puedo conversar contigo, entender consultas escritas de forma natural, revisar varias fuentes del Hub, comparar evidencias y decirte qué está sustentado, qué falta validar y dónde revisarlo.</p>';
     if(/gracias|muchas gracias|thank/.test(n)) return '<p>¡Con gusto! 😄 Aquí me quedo. Si quieres seguimos con otro caso o con cualquier duda que tengas.</p>';
@@ -693,6 +1020,7 @@
       .trim();
   }
   function darwenDirectManualAnswer(q){
+    if(!moduleAllowed('manual'))return '';
     if(!manualIntent(q))return '';
     const records=(window.manualRecords||((typeof manualRecords!=='undefined')?manualRecords:[])||[]);
     const nq=norm(q);
@@ -803,7 +1131,7 @@
   // Motor general para leer el Manual por concepto + intención, no por coincidencia
   // aislada de palabras. También conserva contexto breve para preguntas de seguimiento.
   // ---------------------------------------------------------------------------
-  const darwenCtx={lastQuery:'',lastDomain:'',lastTopic:'',lastSource:'',lastKind:''};
+  const darwenCtx={lastQuery:'',lastResolvedQuery:'',lastDomain:'',lastTopic:'',lastSource:'',lastKind:'',pendingTrainingQuery:'',pendingTrainingKind:'',pendingTrainingOptions:[],pendingTrainingCompany:'',pendingTrainingProduct:''};
 
   function darwenContentTokens(q){
     const discard=new Set([
@@ -1035,6 +1363,7 @@
   }
 
   function darwenSmartManualAnswer(q){
+    if(!moduleAllowed('manual'))return '';
     const hit=darwenSmartManualSearch(q);
     if(!hit)return '';
     // Solo asumir que es Manual si hay señal explícita o una coincidencia conceptual fuerte.
@@ -1044,24 +1373,235 @@
     return darwenComposeManualAnswer(hit.resolved||q,hit);
   }
 
-  function darwenResolvedQuery(q){
-    const content=darwenContentTokens(q);
-    const genericFollow=new Set(['primero','primer','segundo','segunda','otro','otros','otra','otras','mismo','misma']);
-    if((content.length===0 || (content.length===1 && genericFollow.has(content[0]))) && darwenCtx.lastTopic && /^(y\b|que\b|qué\b|cuanto\b|cuánto\b|cual\b|cuál\b|como\b|cómo\b|porcentaje\b)/.test(norm(q))){
-      return `${q} ${darwenCtx.lastTopic}`;
+  function darwenStripIaFAs(text){
+    let result=String(text||'');
+    const aliases=darbotIaFADictionary().flatMap(x=>x.aliases).sort((a,b)=>b.length-a.length);
+    for(const alias of aliases){
+      const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      result=result.replace(new RegExp('(^|[^a-z0-9])'+escaped+'(?=$|[^a-z0-9])','gi'),' ');
     }
-    return q;
+    return clean(result);
+  }
+  function darwenFollowUpSubjectTokens(q){
+    const generic=new Set([
+      'continuacion','continuaciones','continuidad','cobertura','cubre','cubierto','cubierta','cubren',
+      'requisito','requisitos','plazo','plazos','tiempo','dias','día','días','carta','garantia','garantía',
+      'autorizacion','autorización','copago','deducible','carencia','espera','emergencia','urgencia','ambulatorio',
+      'hospitalizacion','hospitalización','exclusion','exclusiones','condicion','condiciones','vigencia','tope','topes',
+      'declaracion','declaración','documento','documentos','siteds','atiende','atencion','atención','aplica','aplican',
+      'incluye','incluyen','requiere','requieren','puede','pueden','debo','debe','deben','como','cómo','cuando','cuándo',
+      'donde','dónde','cual','cuál','cuales','cuáles','que','qué','quien','quién','cuanto','cuánto','cuantos','cuántos',
+      'mismo','misma','mismos','mismas','tambien','también','ademas','además','entonces','eso','esto','ese','esa','ellos'
+    ]);
+    return darwenContentTokens(q).filter(t=>!generic.has(t));
+  }
+  function darwenLooksLikeTopicChange(q){
+    const n=norm(q);
+    if(/\b(otro tema|otra consulta|cambiando de tema|cambiemos de tema|ahora quiero preguntar|ahora sobre|pasando a|hablemos de)\b/.test(n))return true;
+    const strong=darwenFollowUpSubjectTokens(q);
+    if(!strong.length)return false;
+    const previous=darwenFollowUpSubjectTokens([darwenCtx.lastResolvedQuery,darwenCtx.lastQuery,darwenCtx.lastTopic].filter(Boolean).join(' '));
+    if(!previous.length)return true;
+    return strong.some(t=>!previous.includes(t));
+  }
+  function darwenResolvedQuery(q){
+    const raw=clean(q||''); if(!raw)return raw;
+    const n=norm(raw);
+    const pending=darwenCtx.pendingTrainingQuery;
+    const previous=pending||darwenCtx.lastResolvedQuery||darwenCtx.lastQuery;
+    const company=darbotDetectedIaFA(raw);
+    const shortCompany=!!company && raw.split(/\s+/).length<=5 && !/\b(como|cuando|que|cual|por que|cuanto|es|son|cubre|cobertura|incluye|requiere|puede|emergencia)\b/.test(n);
+    const shortProduct=/^(?:la\s+)?(?:eps|seguros?|amf|sctr|regular|potestativo|family hope|edad dorada)(?:\s+(?:eps|seguros?|amf|sctr))?$/.test(n);
+    // Afirmaciones de seguimiento, no una pregunta nueva.
+    const optionNumber=/^(?:la |el |opcion |opción |numero |número )?(primera|segunda|tercera|1|2|3)$/.exec(n);
+    const options=darwenCtx.pendingTrainingOptions||[];
+    let chosen='';
+    if(pending && darwenCtx.pendingTrainingKind==='CONSULTA'){
+      if(optionNumber){const index=({primera:0,segunda:1,tercera:2,'1':0,'2':1,'3':2})[optionNumber[1]];chosen=options[index]||'';}
+      if(!chosen)chosen=options.find(x=>norm(x)===n||norm(x).includes(n) && n.length>=9)||'';
+    }
+    const clearPending=()=>{darwenCtx.pendingTrainingQuery='';darwenCtx.pendingTrainingKind='';darwenCtx.pendingTrainingOptions=[];};
+    if(pending && chosen){
+      const base=clean(pending+' '+chosen);darwenCtx.lastQuery=raw;darwenCtx.lastResolvedQuery=base;clearPending();return base;
+    }
+    if(previous && (shortCompany||shortProduct)){
+      let base=previous;
+      if(shortCompany)base=darwenStripIaFAs(base);
+      if(shortProduct)base=base.replace(/\b(eps|seguros?|amf|sctr|regular|potestativo)\b/gi,' ');
+      const resolved=clean(base+' '+raw);
+      darwenCtx.lastQuery=raw;darwenCtx.lastResolvedQuery=resolved;clearPending();return resolved;
+    }
+    if(pending){
+      // Si el usuario describe algo nuevo y completo, se permite cambiar de tema.
+      // Si da un dato breve en respuesta a la aclaración, completar la pregunta anterior.
+      const newQuestion=raw.split(/\s+/).length>=8 && /[¿?]|\b(como|cuando|que|cual|necesito|debo|cuanto)\b/.test(n);
+      if(!newQuestion){const resolved=clean(pending+' '+raw);darwenCtx.lastQuery=raw;darwenCtx.lastResolvedQuery=resolved;clearPending();return resolved;}
+      clearPending();
+    }
+    if(!previous){darwenCtx.lastQuery=raw;darwenCtx.lastResolvedQuery=raw;return raw;}
+    const short=raw.split(/\s+/).filter(Boolean).length<=9;
+    const followLead=/^(y\b|e\b|entonces\b|ademas\b|tambien\b|pero\b|en ese caso\b|y si\b|y en\b|que\b|como\b|cuando\b|cuanto\b|cual\b)/.test(n);
+    const noStrongSubject=darwenFollowUpSubjectTokens(raw).length===0;
+    const topicChange=darwenLooksLikeTopicChange(raw);
+    if(!topicChange && (followLead || (short && noStrongSubject))){
+      let base=darwenCtx.lastResolvedQuery||darwenCtx.lastQuery||darwenCtx.lastTopic;
+      if(company)base=darwenStripIaFAs(base);
+      const resolved=clean(base+' '+raw);darwenCtx.lastQuery=raw;darwenCtx.lastResolvedQuery=resolved;return resolved;
+    }
+    if(topicChange){darwenCtx.lastDomain='';darwenCtx.lastTopic='';darwenCtx.lastSource='';darwenCtx.lastKind='';clearPending();}
+    darwenCtx.lastQuery=raw;darwenCtx.lastResolvedQuery=raw;return raw;
   }
 
+  // La misma fuente que usa Capacitaciones tiene prioridad para preguntas operativas concretas.
+  // La coincidencia se valida por compañía y producto; nunca se toma una respuesta de otra IAFA.
+  // Consultas definicionales: responder una única definición sustentada y breve,
+  // incluso si no se menciona la IAFA. Las coberturas particulares mantienen su
+  // propia ruta y nunca heredan una respuesta de otra compañía.
+  function darbotGenericDefinition2026(q){
+    if(!moduleAllowed('capacitaciones')) return '';
+    const nq=norm(q);
+    if(darbotDetectedIaFA(q)) return '';
+    if(/\b(peas|cie.?10|manual de normas|modulo de exclusiones|excel de exclusiones|factor(?:es)?|honorarios?|tarifarios?)\b/.test(nq)) return '';
+    const asksDefinition=/\b(que es|que son|que significa|que quiere decir|definicion de|definir|en que consiste|a que se refiere|significado de|explicame que es)\b/.test(nq);
+    if(!asksDefinition) return '';
+    // No confundir definición con una solicitud de decisión de cobertura.
+    if(/\b(se cubre|esta cubiert|estan cubiert|cubre|cubren|excluid|reembolsa|cuanto paga|copago de|porcentaje de cobertura|carta de garantia para)\b/.test(nq)) return '';
+    const subjectQuery=nq.replace(/\b(que es|que son|que significa|que quiere decir|definicion de|definir|en que consiste|a que se refiere|significado de|explicame que es|explicame|significa|significado|quiero saber|quiero entender|podrias explicarme)\b/g,' ');
+    const words=trainingWords(subjectQuery);
+    if(!words.length) return '';
+    const base=Array.isArray(window.CAPACITACIONES_MAESTRO)?window.CAPACITACIONES_MAESTRO:[];
+    const candidates=base.filter(r=>norm(r.iafas||r.iafa)==='todas las iafas'&&/terminologia/.test(norm(r.tema||'')))
+      .map(r=>{
+        const title=norm(r.pregunta||'');
+        if(!/^¿?que (es|son)\b|^¿?como se define\b/i.test(title))return null;
+        const subject=trainingWords(r.pregunta||'');
+        if(!subject.length)return null;
+        const matched=words.filter(w=>subject.some(t=>t===w||t.startsWith(w)||w.startsWith(t)));
+        const coverage=matched.length/words.length;
+        const precision=matched.length/subject.length;
+        // No basta con una palabra incidental ni con nombres de compañías.
+        if(coverage<0.8||precision<0.8)return null;
+        const exact=norm(q).replace(/[¿?¡!.,;:]/g,'').trim()===title.replace(/[¿?¡!.,;:]/g,'').trim();
+        return {r,score:coverage*120+precision*100+(exact?100:0)};
+      }).filter(Boolean).sort((a,b)=>b.score-a.score);
+    if(!candidates.length)return '';
+    if(candidates.length>1&&candidates[0].score-candidates[1].score<35 && norm(candidates[0].r.respuesta)!==norm(candidates[1].r.respuesta))return '';
+    const r=candidates[0].r;
+    const answer=clean(r.respuesta||r.resumen||'');
+    if(!answer)return '';
+    const src=clean(r.fuente||'Capacitaciones IAFAS');
+    const pg=clean(r.pagina||'-');
+    darwenCtx.pendingTrainingQuery='';darwenCtx.pendingTrainingKind='';darwenCtx.pendingTrainingOptions=[];
+    darwenCtx.lastDomain='CAPACITACION';darwenCtx.lastTopic=clean(r.pregunta||q);
+    darwenCtx.lastSource=`${src} · p. ${pg}`;darwenCtx.lastKind='definicion';
+    return `<p>${esc2(answer)}</p><p class="darwen-note"><b>Fuente:</b> ${esc2(src)} · p. ${esc2(pg)}</p>`;
+  }
+
+  function darbotTrainingAnswer2026(q){
+    if(!moduleAllowed('capacitaciones'))return '';
+    // En consultas explícitas de otra fuente, no mezclar contenidos de Capacitaciones.
+    const src=norm(q);
+    const explicitOther=/\b(manual de normas|segun el manual|\bpeas\b|\bcie.?10\b|listas? ab|\bfactores?\b|\bhonorarios?\b|\btarifario\b|\bexclusiones?\b|\bnotebook\b|\bdarbook\b)\b/.test(src);
+    if(explicitOther && !/capacitacion|segun la capacitacion|material de capacitacion/.test(src))return '';
+    const iafa=darbotDetectedIaFA(q);
+    const nq=norm(q);
+    if(!iafa){
+      const genericHits=buildCapHits(q,8);
+      if(genericHits.length && genericHits[0]._score>=190 && trainingWords(q).length>=2){
+        darwenCtx.pendingTrainingQuery=q;darwenCtx.pendingTrainingKind='IAFA';darwenCtx.pendingTrainingOptions=[];
+        return `<p><b>Encontré información relacionada en Capacitaciones.</b> ¿De qué IAFA necesitas la respuesta?</p><p class="darwen-note">Conservaré tu pregunta para responder cuando indiques la compañía (por ejemplo, «La Positiva»).</p>`;
+      }
+      return '';
+    }
+    const hits=buildCapHits(q,12);
+    if(!hits.length){
+      if(/emergenc|urgenc|carta de garantia|continuidad|continuacion|ni[nñ]o sano|siteds|copago|coaseguro|deducible|carencia|maternidad|prenatal|postnatal|accidente|sctr|soat|oncolog/i.test(norm(q)))
+        return `<p><b>No encontré una regla de capacitación suficientemente específica para ${esc2(iafa.label)} con esa descripción.</b></p><p>¿Puedes precisar el beneficio o tipo de atención? No aplicaré una condición de otro producto sin sustento.</p>`;
+      return '';
+    }
+    const best=hits[0], second=hits[1], firstScore=best._score;
+    const terms=trainingWords(q);
+    // Detecta la misma pregunta con la compañía intercalada (ej.: '¿Se contempla
+    // psicoprofilaxis en MAPFRE?'). Sólo se activa si el núcleo no genérico coincide
+    // por completo con una pregunta del maestro, dentro de la IAFA ya filtrada.
+    const exactCoreHits=hits.filter(r=>{
+      const subject=trainingWords(r.pregunta||'');
+      return subject.length>=1 && terms.length>=1 &&
+        subject.every(w=>terms.some(t=>t===w||t.startsWith(w)||w.startsWith(t))) &&
+        terms.every(w=>subject.some(t=>t===w||t.startsWith(w)||w.startsWith(t)));
+    });
+    if(exactCoreHits.length===1 && trainingWords(exactCoreHits[0].pregunta||'').length>=1){
+      const matched=exactCoreHits[0];
+      const reply=clean(matched.respuesta||matched.resumen||'');
+      if(reply){
+        const action=clean(matched.accion||matched.decision||'');
+        const source=clean(matched.fuente||'Capacitaciones IAFAS');
+        const page=clean(matched.pagina||'-');
+        darwenCtx.pendingTrainingQuery='';darwenCtx.pendingTrainingKind='';darwenCtx.pendingTrainingOptions=[];
+        darwenCtx.lastDomain='CAPACITACION';darwenCtx.lastTopic=clean(matched.pregunta||matched.tema||q);
+        darwenCtx.lastSource=`${source} · ${page}`;darwenCtx.lastKind='operativo';
+        return `<p><b>${esc2(iafa.label)}${matched.producto&&norm(matched.producto)!==norm(iafa.label)?' · '+esc2(matched.producto):''}</b></p><p>${esc2(reply)}</p>${action?`<p><b>Qué hacer:</b> ${esc2(action)}</p>`:''}<p class="darwen-note"><b>Fuente:</b> ${esc2(source)} · ${esc2(page)}</p>`;
+      }
+    }
+    // La búsqueda tolera paráfrasis, pero exige suficiente información real de la pregunta.
+    if(firstScore<155 || (!terms.length && firstScore<500)){
+      if(/emergenc|urgenc|carta de garantia|continuidad|continuacion|ni[nñ]o sano|siteds|copago|coaseguro|deducible|carencia|maternidad|prenatal|postnatal|accidente|sctr|soat|oncolog/i.test(norm(q)))
+        return `<p><b>Encontré referencias, pero no una coincidencia suficiente para responder con seguridad para ${esc2(iafa.label)}.</b></p><p>Precisa el beneficio o tipo de atención para buscar la regla correspondiente.</p>`;
+      return '';
+    }
+    const sameTopic=hits.filter(x=>norm(x.tema||'')===norm(best.tema||''));
+    const products=[...new Set(sameTopic.map(x=>clean(x.producto||x.sub_iafa||'')).filter(Boolean))];
+    const productMentioned=/\beps\b|\bseguros?\b|\bamf\b|\bsctr\b/.test(nq);
+    if(!productMentioned && products.length>1 && second && firstScore-second._score<110){
+      darwenCtx.pendingTrainingQuery=q;darwenCtx.pendingTrainingKind='PRODUCTO';darwenCtx.pendingTrainingOptions=products.slice(0,6);
+      const choices=products.slice(0,4).map(p=>`<li>${esc2(p)}</li>`).join('');
+      return `<p><b>Encontré reglas de ${esc2(iafa.label)} que dependen del producto.</b> ¿Cuál corresponde al paciente?</p><ul>${choices}</ul><p class="darwen-note">No aplicaré una condición EPS a Seguros (ni al contrario) sin confirmar el producto.</p>`;
+    }
+    if(second&&firstScore-second._score<35 && norm(best.pregunta)!==norm(second.pregunta)){
+      darwenCtx.pendingTrainingQuery=q;darwenCtx.pendingTrainingKind='CONSULTA';darwenCtx.pendingTrainingOptions=[best.pregunta,second.pregunta];
+      return `<p><b>Encontré más de una regla cercana para ${esc2(iafa.label)}.</b> ¿Te refieres a alguna de estas consultas?</p><ul><li>${esc2(best.pregunta)}</li><li>${esc2(second.pregunta)}</li></ul><p class="darwen-note">Las dos respuestas pueden tener condiciones distintas. Elige la que corresponde al caso.</p>`;
+    }
+    const answer=clean(best.respuesta||best.resumen||'');
+    if(!answer)return '';
+    const action=clean(best.accion||best.decision||'');
+    const source=clean(best.fuente||'Capacitaciones IAFAS');
+    const page=clean(best.pagina||'-');
+    const product=clean(best.producto||best.sub_iafa||'');
+    darwenCtx.pendingTrainingQuery='';darwenCtx.pendingTrainingKind='';darwenCtx.pendingTrainingOptions=[];
+    darwenCtx.lastDomain='CAPACITACION';darwenCtx.lastTopic=clean(best.pregunta||best.tema||q);
+    darwenCtx.lastSource=`${source} · ${page}`;darwenCtx.lastKind='operativo';
+    const warning=oncologyIntent(q)?'<p class="darwen-note"><b>Importante:</b> validar la decisión oncológica con Auditoría Médica.</p>':'';
+    return `<p><b>${esc2(iafa.label)}${product&&norm(product)!==norm(iafa.label)?' · '+esc2(product):''}</b></p><p>${esc2(answer)}</p>${action?`<p><b>Qué hacer:</b> ${esc2(action)}</p>`:''}<p class="darwen-note"><b>Fuente:</b> ${esc2(source)} · ${esc2(page)}</p>${warning}`;
+  }
   function darwenDirectTrainingAnswer(q){
+    if(!moduleAllowed('capacitaciones'))return '';
     if(oncologyIntent(q))return '<p>Para temas oncológicos consultar con Auditoría Médica.</p>';
+    const nq=norm(q);
+    // Rutas operativas de alta precisión: una frase completa debe ganar a coincidencias genéricas.
+    if(/continuacion(?:es)? de emergencia accidental|continuidad de emergencia accidental/.test(nq)){
+      const base=Array.isArray(window.CAPACITACIONES_MAESTRO)?window.CAPACITACIONES_MAESTRO:[];
+      const iafa=darbotDetectedIaFA(q);
+      let exact=base.filter(r=>/continuacion|continuidad/.test(norm([r.pregunta,r.aliases,r.keywords].filter(Boolean).join(' '))) && /emergencia accidental|accidente/.test(norm([r.pregunta,r.aliases,r.keywords].filter(Boolean).join(' '))));
+      if(iafa){const scoped=exact.filter(r=>darbotIaFATextMatches([r.iafas,r.iafa,r.producto,r.fuente].filter(Boolean).join(' '),iafa)); if(scoped.length)exact=scoped;}
+      exact.sort((a,b)=>{
+        const an=norm([a.pregunta,a.aliases,a.keywords].filter(Boolean).join(' '));
+        const bn=norm([b.pregunta,b.aliases,b.keywords].filter(Boolean).join(' '));
+        const as=(an.includes('continuacion emergencia accidental')?5000:0)+(an.includes('continuaciones')?700:0)+(an.includes('90 dias')?400:0);
+        const bs=(bn.includes('continuacion emergencia accidental')?5000:0)+(bn.includes('continuaciones')?700:0)+(bn.includes('90 dias')?400:0);
+        return bs-as;
+      });
+      const r=exact[0];
+      if(r){
+        darwenCtx.lastDomain='CAPACITACION';darwenCtx.lastTopic=clean(r.pregunta||'Continuación de emergencia accidental');darwenCtx.lastSource=`${r.fuente||'Capacitaciones IAFAS'} · p. ${r.pagina||'-'}`;darwenCtx.lastKind='operativo';
+        return `<p>${esc2(clean(r.respuesta||r.resumen||''))}</p>${r.accion?`<p><b>Qué hacer:</b> ${esc2(clean(r.accion))}</p>`:''}<p class="darwen-note"><b>Fuente:</b> ${esc2(r.fuente||'Capacitaciones IAFAS')} · p. ${esc2(r.pagina||'-')}</p>`;
+      }
+    }
     const hits=buildCapHits(q,5);
     if(!hits.length)return '';
     const best=hits[0];
     const second=hits[1];
     const score=Number(best._score||0);
     const margin=score-Number(second?second._score:0);
-    const nq=norm(q);
     const operational=/carencia|latencia|continuidad|siteds|emergencia accidental|post hospital|postoperator|post operator|niño sano|nino sano|copago|deducible|coaseguro|tiempo de espera|oncolog|postnatal|prenatal|maternidad|carta de garantia|carta garantía/.test(nq);
     // Requiere una coincidencia fuerte para evitar que la capacitación desplace Manual, PEAS o Listas AB por una palabra incidental.
     if(score<520 && !operational)return '';
@@ -1097,35 +1637,71 @@
     return '<p><b>Encontré reglas directamente relacionadas con el caso:</b></p><ul>'+blocks+'</ul><p class="darwen-note"><b>Fuentes:</b><br>'+sources+'</p><p class="darwen-note">Darbot no encontró suficiente capacidad de síntesis externa en este equipo para unir estas reglas en una conclusión única. No usar una coincidencia ajena al caso como respuesta.</p>';
   }
 
+  // Respuestas puntuales sobre fuentes oficiales cargadas, sin suponer cobertura.
+  function darwenExclusionAnswer(q){
+    if(!moduleAllowed('exclusiones'))return '';
+    const n=norm(q), hits=buildExclusionHits(q,4);
+    if(!hits.length)return '';
+    const questionRelevant=/\b(exclu\w*|excepcion\w*|no (?:se )?cubr\w*|sin cobertura|no (?:esta |está )?cubr\w*|lista de exclusiones)\b/.test(n);
+    if(!questionRelevant)return '';
+    const iafa=darbotDetectedIaFA(q);
+    if(!iafa)return `<p>Encontré conceptos relacionados en Exclusiones. Precisa la IAFA para contrastar su clasificación y las excepciones aplicables.</p><p class="darwen-note">La ausencia de una exclusión no confirma cobertura.</p>`;
+    const rows=hits.slice(0,3).map(r=>`<li><b>${esc2(r.Concepto)}</b> — ${esc2(r['Clasificación']||'No especificada')} / ${esc2(r['Segmentación']||'No especificada')}.<br><b>Excepción:</b> ${esc2(r['Excepción de la Exclusión']||'No especificada en la fuente')}.<br><small>PDF fuente: ${esc2(r['PDF fuente']||'No especificado')}</small></li>`).join('');
+    return `<p><b>Exclusiones encontradas para ${esc2(iafa.label)}:</b></p><ul>${rows}</ul><p class="darwen-note">Verifica el plan y la documentación antes de concluir si corresponde cobertura o rechazo. Estas referencias provienen del Excel de Exclusiones vigente.</p>`;
+  }
+  function darwenCie10Answer(q){
+    if(!moduleAllowed('cie10'))return '';
+    const hits=buildCie10Hits(q,3);
+    if(!hits.length)return '';
+    return `<p><b>Coincidencias CIE-10 MINSA:</b></p><ul>${hits.map(r=>`<li><b>${esc2(r.title)}</b><br>${esc2(r.text)}</li>`).join('')}</ul><p class="darwen-note">Fuente: catálogo CIE-10 MINSA incorporado al Hub. El código no confirma por sí mismo cobertura.</p>`;
+  }
   function darwenAnswer(q){
-    const conversational=darwenSmallTalk(q); if(conversational)return conversational;
-    const complex=darbotIsComplexCase(q);
+    const conversational=darwenCtx.pendingTrainingQuery?'':darwenSmallTalk(q); if(conversational)return conversational;
     const rq=darwenResolvedQuery(q);
+    const genericDefinition=darbotGenericDefinition2026(rq);if(genericDefinition)return genericDefinition;
+    const training2026=darbotTrainingAnswer2026(rq);if(training2026)return training2026;
+    if(oncologyIntent(q))return oncologyGuardHtml();
+    const preciseCie=darwenCie10Answer(q); if(preciseCie)return preciseCie;
+    const preciseExc=darwenExclusionAnswer(q); if(preciseExc)return preciseExc;
+    const complex=darbotIsComplexCase(q);
     if(!complex){
-      const trainingDirect=darwenDirectTrainingAnswer(q); if(trainingDirect)return trainingDirect;
-      const smartManual=darwenSmartManualAnswer(q); if(smartManual)return smartManual;
-      const manualDirect=darwenDirectManualAnswer(rq); if(manualDirect)return manualDirect;
-      const peasDirect=darwenDirectPeasAnswer(rq); if(peasDirect)return peasDirect;
+      if(peasIntent(rq)){ const peasDirect=darwenDirectPeasAnswer(rq); if(peasDirect)return peasDirect; }
+      // Consultas operativas específicas (accidentes, continuidad, SITEDS, etc.) deben priorizar Capacitaciones.
+      if(operationalTrainingIntent(rq) && !explicitManualIntent(rq)){ const trainingDirect=darwenDirectTrainingAnswer(rq); if(trainingDirect)return trainingDirect; }
+      if(manualIntent(rq)){ const smartManual=darwenSmartManualAnswer(rq); if(smartManual)return smartManual; const manualDirect=darwenDirectManualAnswer(rq); if(manualDirect)return manualDirect; }
+      if(!/\b(manual de normas|segun el manual|\bpeas\b|\bcie.?10\b|listas? ab|\bfactores?\b|\bhonorarios?\b|\btarifario\b|\bexclusiones?\b)\b/.test(norm(rq))){const trainingDirect=darwenDirectTrainingAnswer(rq); if(trainingDirect)return trainingDirect;}
+      if(!peasIntent(rq)){ const peasDirect=darwenDirectPeasAnswer(rq); if(peasDirect)return peasDirect; }
     }
-    const {intent,cards}=miniSourceCards(rq); const best=cards[0]; const checklist=miniChecklist(intent).slice(0,4);
+    const analysis=darbotCollectEvidence(rq); const {intent,cards}=analysis; const best=cards[0]; const checklist=miniChecklist(intent).slice(0,4);
+    const analytical=darbotAnalyticalLocalAnswer(rq,analysis); if(analytical)return analytical;
     if(complex){ const localComplex=darbotLocalComplexAnswer(rq,cards); if(localComplex)return localComplex; }
     const direct=directFactAnswer(rq,cards); if(direct)return direct;
     if(!best) return '<p>Fuente no encontrada</p>';
     return '<p>Respuesta no encontrada</p>';
   }
   async function darwenApiAnswer(q){
-    const conversational=darwenSmallTalk(q); if(conversational)return conversational;
-    const complex=darbotIsComplexCase(q);
+    const conversational=darwenCtx.pendingTrainingQuery?'':darwenSmallTalk(q); if(conversational)return conversational;
     const rq=darwenResolvedQuery(q);
+    const genericDefinition=darbotGenericDefinition2026(rq);if(genericDefinition)return genericDefinition;
+    const training2026=darbotTrainingAnswer2026(rq);if(training2026)return training2026;
+    if(oncologyIntent(q))return oncologyGuardHtml();
+    const preciseCie=darwenCie10Answer(q); if(preciseCie)return preciseCie;
+    const preciseExc=darwenExclusionAnswer(q); if(preciseExc)return preciseExc;
+    const complex=darbotIsComplexCase(q);
     if(!complex){
-      const trainingDirect=darwenDirectTrainingAnswer(q); if(trainingDirect)return trainingDirect;
-      const smartManual=darwenSmartManualAnswer(q); if(smartManual)return smartManual;
-      const manualDirect=darwenDirectManualAnswer(rq); if(manualDirect)return manualDirect;
-      const peasDirect=darwenDirectPeasAnswer(rq); if(peasDirect)return peasDirect;
+      if(peasIntent(rq)){ const peasDirect=darwenDirectPeasAnswer(rq); if(peasDirect)return peasDirect; }
+      // Consultas operativas específicas (accidentes, continuidad, SITEDS, etc.) deben priorizar Capacitaciones.
+      if(operationalTrainingIntent(rq) && !explicitManualIntent(rq)){ const trainingDirect=darwenDirectTrainingAnswer(rq); if(trainingDirect)return trainingDirect; }
+      if(manualIntent(rq)){ const smartManual=darwenSmartManualAnswer(rq); if(smartManual)return smartManual; const manualDirect=darwenDirectManualAnswer(rq); if(manualDirect)return manualDirect; }
+      if(!/\b(manual de normas|segun el manual|\bpeas\b|\bcie.?10\b|listas? ab|\bfactores?\b|\bhonorarios?\b|\btarifario\b|\bexclusiones?\b)\b/.test(norm(rq))){const trainingDirect=darwenDirectTrainingAnswer(rq); if(trainingDirect)return trainingDirect;}
+      if(!peasIntent(rq)){ const peasDirect=darwenDirectPeasAnswer(rq); if(peasDirect)return peasDirect; }
     }
     const analysis=darbotCollectEvidence(rq);
+    const guarded=darbotOperationalGuardrail(rq,analysis); if(guarded)return guarded;
     const {intent,cards,facets,variants}=analysis;
-    if(!complex){ const direct=directFactAnswer(q,cards); if(direct)return direct; }
+    const ambiguity=darbotAmbiguity(rq,cards,facets);
+    if(ambiguity)return `<p><b>Necesito precisar el alcance.</b> ${esc2(ambiguity)}</p>`;
+    if(!complex){ const direct=directFactAnswer(rq,cards); if(direct)return direct; }
     if(!cards.length) return '<p>Fuente no encontrada</p>';
     const evidence=cards.slice(0,14).map((c,i)=>({
       prioridad:i+1,
@@ -1138,7 +1714,7 @@
       score:Math.round(c.score||0)
     }));
     const token=sessionStorage.getItem('iafas_hub_api_token_v1')||'';
-    const res=await fetch('/api/darwen-chat',{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':token},body:JSON.stringify({message:rq,intent:intent.label,facets,queries:variants,evidence,history:darbotRecentHistory(8),reasoning:{mode:'deliberate',crossCheck:true,maxEvidence:14,askWhenAmbiguous:true}})});
+    const res=await fetch('/api/darwen-chat',{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':token},body:JSON.stringify({message:rq,intent:intent.label,facets,queries:variants,evidence,history:darbotRecentHistory(8),reasoning:{mode:'deliberate',crossCheck:true,maxEvidence:14,askWhenAmbiguous:true,verifyIntent:true,preferSpecificCurrentSource:true,doNotInferWithoutEvidence:true,includeSource:true}})});
     const payload=await res.json().catch(()=>({ok:false,error:'Respuesta inválida'}));
     if(!res.ok||payload.ok===false)throw new Error(payload.error||'No se pudo consultar la IA.');
     const rawAnswer=String(payload.answer||'Respuesta no encontrada').replace(/^\s*respuesta\s+directa\s*:\s*/i,'');
@@ -1147,15 +1723,17 @@
     return `<p>${safeAnswer}</p>${payload.source==='openai'?`<p class="darwen-note">Darbot contrastó ${evidenceCount} fuente(s) internas del Hub para elaborar esta respuesta.</p>`:''}`;
   }
   window.openDarwenChat=function(){
+    if(!moduleAllowed('miniia'))return;
     const chat=$id('darwenChat'); if(!chat)return;
     chat.classList.add('open'); if($id('darwenLauncher'))$id('darwenLauncher').classList.add('hidden');
     darwenEnsureGreeting(); setTimeout(()=>{$id('darwenInput')?.focus();},80);
   };
   window.resetDarwenChat=function(){
+    darwenReplyEpoch++;
     const box=$id('darwenMessages'); if(box)box.innerHTML='';
     window.speechSynthesis?.cancel?.();
     darwenStopTalking();
-    darbotConversation.turns=[];darbotConversation.lastSocial='';darbotConversation.lastUser='';
+    darbotConversation.turns=[];darbotConversation.lastSocial='';darbotConversation.lastUser='';darwenCtx.lastQuery='';darwenCtx.lastResolvedQuery='';darwenCtx.lastDomain='';darwenCtx.lastTopic='';darwenCtx.lastSource='';darwenCtx.lastKind='';darwenCtx.pendingTrainingQuery='';darwenCtx.pendingTrainingKind='';darwenCtx.pendingTrainingOptions=[];
     darwenEnsureGreeting();
   };
   window.minimizeDarwenChat=function(){
@@ -1165,19 +1743,25 @@
   window.darwenQuick=function(text){
     openDarwenChat(); const input=$id('darwenInput'); if(input){input.value=text; input.focus();}
   };
+  let darwenReplyQueue=Promise.resolve();
+  let darwenReplyEpoch=0;
   window.sendDarwenMessage=async function(event){
     if(event)event.preventDefault();
     const input=$id('darwenInput'); const q=clean(input?.value||''); if(!q)return;
     darwenAddMessage('user',esc2(q)); darbotRemember('user',q); input.value='';
     const typing=darwenTyping();
-    const delay=Math.min(1500,650+q.length*12);
-    setTimeout(async()=>{
+    const epoch=darwenReplyEpoch;
+    darwenReplyQueue=darwenReplyQueue.catch(()=>{}).then(async()=>{
+      if(epoch!==darwenReplyEpoch){darwenRemoveTyping(typing);return;}
       let answer='';
-      try{answer=await darwenApiAnswer(q);}catch(_e){answer=darwenAnswer(q);}
+      try{answer=await darwenApiAnswer(q);}catch(_e){
+        // El motor local no debe resolver dos veces una misma aclaración.
+        try{answer=darwenAnswer(q);}catch(_fallback){answer='<p>No pude procesar esta consulta. Reintenta o revisa la fuente en el módulo correspondiente.</p>';}
+      }
       darwenRemoveTyping(typing);
-      darwenAddMessage('bot',answer); darbotRemember('assistant',darwenPlainText(answer));
-      darwenSpeak(answer);
-    },delay);
+      if(epoch!==darwenReplyEpoch)return;
+      darwenAddMessage('bot',answer);darbotRemember('assistant',darwenPlainText(answer));darwenSpeak(answer);
+    });
   };
   let darwenRecognition=null;
   let darwenVoiceText='';
@@ -1293,6 +1877,6 @@
   document.addEventListener('keydown',e=>{
     if(e.key==='Enter' && !e.shiftKey && e.target && e.target.id==='darwenInput'){e.preventDefault(); window.sendDarwenMessage(e);}
   });
-  window.syncVersion=function(){ const el=document.querySelector('.app-version'); if(el)el.textContent='IAFAS HUB v4.2.35 · DARWEN RESPUESTA DIRECTA 0818'; };
+  window.syncVersion=function(){ const el=document.querySelector('.app-version'); if(el)el.textContent='IAFAS HUB v4.2.146 · CAPACITACIONES READABILITY · 24 SEP 2026'; };
   setTimeout(()=>{try{window.syncVersion();}catch(e){}},50);
 })();

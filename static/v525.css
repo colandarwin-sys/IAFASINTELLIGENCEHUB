@@ -1,0 +1,10 @@
+/* v5.25 search performance + details parity */
+html body.v5-theme #buscador .v525-details-segment{grid-column:1/-1;background:#fff;padding:20px 18px;border-top:1px solid rgba(10,24,48,.09)}
+html body.v5-theme #buscador .v525-details-segment small{display:block;color:#6c7b8d;font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;font-weight:600}
+html body.v5-theme #buscador .v525-details-segment p{margin:0;color:#667587!important;font-size:13px!important;line-height:1.65!important;font-weight:400!important;white-space:pre-line}
+html body.v5-theme #buscador .v5-secondary-results .v57-ab-other{content-visibility:auto;contain:layout style paint;contain-intrinsic-size:600px}
+html body.v5-theme #buscador .v57-ab-card{contain:content}
+
+html body.v5-theme #buscador .v525-no-other{color:#6c7b8d;font-size:13px;font-weight:400;margin:8px 0}
+html body.v5-theme #buscador .v525-match{color:#079fdf;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+html body.v5-theme #buscador #tb{display:none!important}

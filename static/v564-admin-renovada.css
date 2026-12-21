@@ -1,0 +1,74 @@
+/* Administración v5.64 · paleta y escala compacta del Hub */
+#usuarios.admin64-page,#fuentes.admin64-page{background:#f2f5fb!important;color:#0b1728!important;min-height:calc(100vh - 75px)}
+#usuarios .admin64-shell,#fuentes .admin64-shell{max-width:1190px!important;margin:auto!important;padding:50px 26px 75px!important;box-sizing:border-box}
+#usuarios .admin64-shell [hidden],#fuentes .admin64-shell [hidden],.admin64-overlay[hidden]{display:none!important}
+.admin64-header{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:23px}
+.admin64-header>div{min-width:0}.admin64-header .v5-kicker{font-size:10px!important;letter-spacing:.17em;color:#168bc7!important;font-weight:730!important;margin-bottom:9px!important}
+.admin64-header h1{font-size:44px!important;letter-spacing:-.045em!important;font-weight:590!important;line-height:1.1!important;margin:0 0 9px!important;color:#0b1220!important}
+.admin64-header p{margin:0!important;font-size:13px!important;line-height:1.55!important;color:#687d91!important}
+.admin64-primary,.admin64-ghost{border-radius:12px!important;min-height:38px!important;padding:9px 17px!important;font-size:12px!important;font-weight:600!important;white-space:nowrap;cursor:pointer;box-shadow:none!important;transition:background .15s,border-color .15s}
+.admin64-primary{background:#34b6f4!important;color:#071c2d!important;border:1px solid #34b6f4!important}.admin64-primary:hover{background:#129adf!important;border-color:#129adf!important}
+.admin64-ghost{background:#fff!important;color:#31506b!important;border:1px solid #dce5ef!important}.admin64-ghost:hover{background:#f1f8fe!important}
+.admin64-nav{display:flex;gap:6px;padding:5px;background:#e9eff7;border:1px solid #e0e8f2;border-radius:12px;width:max-content;margin:0 0 22px}
+.admin64-nav button,.admin64-nav span.admin64-nav-active{border:0;border-radius:9px;min-width:100px;padding:9px 15px;font-size:12px;font-weight:500;color:#516880;background:transparent;text-align:center}
+.admin64-nav button{cursor:pointer}.admin64-nav button:hover{background:#f6f9fc}.admin64-nav .admin64-nav-active{background:#fff!important;color:#087ebf!important;box-shadow:0 1px 5px rgba(14,39,67,.06)}
+.admin64-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.admin64-stats>div{border:1px solid #e1e9f1;border-radius:17px;background:white;padding:18px 21px;min-height:80px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.admin64-stats small,.admin64-section-head span,.admin64-drawer-head small{font-size:10px;font-weight:720;letter-spacing:.13em;color:#8699ab}
+.admin64-stats strong{font-size:24px;line-height:1.1;color:#17334a;letter-spacing:-.025em;font-weight:620}
+.admin64-surface{border:1px solid #e1e9f1;border-radius:20px;background:white;padding:23px 25px;margin:0 0 18px;box-shadow:none}
+.admin64-section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.admin64-section-head h2{color:#111e30;font-size:20px!important;letter-spacing:-.025em;line-height:1.2;font-weight:620;margin:5px 0 4px!important}
+.admin64-section-head p{font-size:12px;line-height:1.6;color:#718599;margin:0}
+.admin64-user-controls{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 19px}
+.admin64-search{display:flex;align-items:center;gap:10px;border:1px solid #dce6ef;border-radius:13px;padding:0 14px;height:42px;min-width:230px;width:360px;max-width:100%;background:#fff}
+.admin64-search span{font-size:20px;color:#0e9ddd}.admin64-search input,.admin64-source-filters input{font-size:12px!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;min-width:0;width:100%;color:#24435d!important}
+.admin64-filter{display:flex;gap:5px;flex-wrap:wrap}
+.admin64-filter button{border:1px solid #d9e3ed;background:#fff;color:#45627d;border-radius:999px;padding:8px 14px;font-size:11px;font-weight:400;cursor:pointer}
+.admin64-filter button.active{background:#e7f5ff;border-color:#bce6ff;color:#008fd0}
+.admin64-table-wrap{overflow-x:auto;width:100%}.admin64-table{border-collapse:collapse;width:100%;min-width:720px;text-align:left}
+.admin64-table thead th{padding:12px 10px;color:#879bac;font-size:10px;letter-spacing:.095em;font-weight:650;text-transform:uppercase;background:#f8fafc;border-bottom:1px solid #edf1f5}
+.admin64-table td{font-size:12px;color:#3a536b;padding:15px 10px;vertical-align:middle;border-bottom:1px solid #edf1f5}
+.admin64-table tr:last-child td{border-bottom:0}.admin64-table td strong{display:block;color:#16344b;font-weight:650;font-size:12px}.admin64-table td small{display:block;font-size:10px;color:#8c9cac;margin-top:4px}
+.admin64-table .admin64-right{text-align:right}.admin64-actions{text-align:right;white-space:nowrap}.admin64-actions button{padding:7px 9px;background:transparent;border:0;color:#158dd1;font-size:11px;font-weight:550;cursor:pointer}.admin64-actions button:hover{text-decoration:underline}.admin64-actions button.admin64-danger{color:#b86169}
+.admin64-status{display:inline-block;padding:5px 9px;font-size:10px;border-radius:999px;font-weight:550}.admin64-status.is-on{background:#e9f7f3;color:#147b60}.admin64-status.is-off{background:#fff0f0;color:#b25760}
+.admin64-footnote{margin:17px 0 0;font-size:11px;color:#8598a9;line-height:1.6}.admin64-empty{padding:25px!important;text-align:center}
+.admin64-overlay{position:fixed;inset:0;z-index:99999;background:rgba(8,24,40,.45);display:flex;justify-content:flex-end;backdrop-filter:blur(3px)}
+body.admin64-dialog-open{overflow:hidden}.admin64-drawer{width:min(560px,100vw);height:100%;display:flex;flex-direction:column;background:#f8fbfd;box-shadow:-20px 0 60px rgba(3,25,50,.16);overflow:hidden}
+.admin64-drawer-head{padding:28px 30px 21px;border-bottom:1px solid #e3eaf1;display:flex;justify-content:space-between;gap:10px}.admin64-drawer-head h2{margin:6px 0!important;font-size:27px!important;font-weight:600!important;letter-spacing:-.035em}.admin64-drawer-head p{margin:0;font-size:12px;color:#74889a}
+.admin64-close{border:1px solid #e0e9f0;background:#fff;border-radius:999px;height:34px;width:34px;font-size:21px;color:#536d80;cursor:pointer}
+.admin64-form{padding:23px 30px 27px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:20px}
+.admin64-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.admin64-form-grid label,.admin64-source-grid label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#54718b;font-weight:600}
+.admin64-form-grid input,.admin64-form-grid select{width:100%;min-width:0;border:1px solid #dce6ef!important;border-radius:10px!important;background:#fff!important;padding:10px 12px!important;height:42px;color:#253b50!important;box-sizing:border-box;font-size:12px!important}
+.admin64-switch{display:flex;align-items:center;gap:9px;font-size:12px;color:#31526b}.admin64-switch input{accent-color:#25aeee}
+.admin64-permissions{border:1px solid #e0e9f1;border-radius:15px;background:#fff;padding:16px 18px}
+.admin64-permissions summary{font-size:13px;font-weight:650;cursor:pointer;color:#183d59}.admin64-permissions summary small{display:block;margin:4px 0 0;color:#8c9eab;font-size:10px;font-weight:400}
+.admin64-permissions .permission-grid{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin64-permissions .permission-item{border:1px solid #e5edf4;border-radius:10px;padding:10px;background:#fbfdff;display:flex;gap:8px;align-items:flex-start}.admin64-permissions .permission-item b{font-size:11px;font-weight:600;color:#31536b}.admin64-permissions .permission-item small{font-size:9px}
+.admin64-message{font-size:12px;color:#51758c}.admin64-drawer-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:auto;padding-top:15px;border-top:1px solid #e3e9ef}
+.admin64-source-status{display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid #e2eaf2;border-radius:15px;padding:12px 17px;margin-bottom:17px;gap:10px}
+.admin64-source-status>div{display:flex;align-items:center;gap:9px}.admin64-source-status strong{font-size:12px;font-weight:600;color:#315773}.admin64-source-status small{font-size:11px;color:#859bab}.admin64-status-dot{width:8px;height:8px;border-radius:50%;background:#25bba9}
+.admin64-source-filters{border:1px solid #dce6ef;border-radius:10px;padding:9px 12px;min-width:240px;height:40px;box-sizing:border-box}
+#fuentes .admin64-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#fuentes .source-status-card{border:1px solid #e3ebf3!important;border-radius:15px!important;background:#fcfdff!important;box-shadow:none!important;min-height:165px;padding:17px!important;display:flex;flex-direction:column}
+#fuentes .source-status-card[hidden]{display:none!important}
+#fuentes .source-status-top span{font-size:11px!important;color:#24506f!important;font-weight:650!important}
+#fuentes .source-status-card>b{font-size:13px!important;line-height:1.5!important;font-weight:600!important;overflow-wrap:anywhere}
+#fuentes .source-status-card p{font-size:11px!important;color:#7b8ea0!important;line-height:1.5!important}
+#fuentes .source-status-card button{margin-top:auto!important;border-radius:9px!important;background:#edf8ff!important;border:1px solid #d3ecfb!important;color:#087fbf!important;font-size:11px!important;font-weight:550!important;padding:9px 12px!important;cursor:pointer}
+#fuentes .admin64-upload-area[hidden]{display:none!important}
+#fuentes .admin64-steps{display:flex;gap:8px;margin:0 0 15px;flex-wrap:wrap}#fuentes .admin64-steps span{font-size:11px;padding:8px 11px;border:1px solid #e2eaf2;border-radius:999px;color:#8c9dad}#fuentes .admin64-steps .active{background:#e9f7ff;color:#0587c5;border-color:#cae8fa}
+#fuentes .source-upload-shell{background:#fcfdff!important;border:1px solid #e2eaf2!important;border-radius:15px;padding:17px!important}
+#fuentes .source-dropzone{border:1px dashed #accce3!important;border-radius:13px!important;background:#f5faff!important;min-height:105px;cursor:pointer}
+#fuentes .source-upload-options{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#fuentes .source-upload-options label{font-size:11px;font-weight:550;color:#58728a}
+#fuentes .source-upload-options input,#fuentes .source-upload-options select{width:100%;background:white!important;border:1px solid #dce5ef!important;border-radius:9px!important;padding:9px!important;font-size:12px!important;box-sizing:border-box}
+#fuentes .source-notes{grid-column:span 2}#fuentes .source-preview{margin-top:16px;border:1px solid #dce6ee;border-radius:14px;overflow:hidden}
+#fuentes .source-preview-actions .pill.blue{background:#35b7f4!important;border-color:#35b7f4!important;color:#09243b!important}
+@media(max-width:900px){#fuentes .admin64-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin64-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#usuarios .admin64-shell,#fuentes .admin64-shell{padding:30px 15px!important}.admin64-header,.admin64-section-head{align-items:flex-start;flex-direction:column}.admin64-header h1{font-size:37px!important}.admin64-user-controls{flex-direction:column;align-items:stretch}.admin64-search{width:100%}#fuentes .admin64-source-grid,#fuentes .source-upload-options{grid-template-columns:1fr}#fuentes .source-notes{grid-column:auto}.admin64-stats{gap:8px}.admin64-stats>div{padding:15px}.admin64-form-grid,.admin64-permissions .permission-grid{grid-template-columns:1fr}.admin64-form,.admin64-drawer-head{padding-left:18px;padding-right:18px}.admin64-source-status{align-items:flex-start;flex-direction:column}.admin64-source-filters{width:100%}}
+
+/* v5.74: creation control aligned with Administration design */
+#usuarios .admin74-toolbar{display:flex;gap:9px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#usuarios .admin74-toolbar button{white-space:nowrap}
+@media(max-width:700px){#usuarios .admin74-toolbar{justify-content:flex-start}}

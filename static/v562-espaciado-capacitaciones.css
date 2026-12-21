@@ -1,0 +1,143 @@
+/* v5.61 — reference grid = Capacitaciones. Scope: internal work modules only. */
+:root{--hub-header-inset:54px;--hub-header-gap:28px;--hub-content-width:1252px;}
+/* Remove the inherited page padding: it accumulated with the page shells. */
+body.light-theme #buscador.page,body.light-theme #exclusiones.page,
+body.light-theme #factores.page,body.light-theme #honorarios.page,
+body.light-theme #capacitaciones.page,body.light-theme #manual.page,
+body.light-theme #peas.page,body.light-theme #cie10.page,
+body.light-theme #usuarios.page{
+ padding:0!important;margin:0!important;box-sizing:border-box!important;
+}
+/* The top of every module starts at the same distance below the app navigation. */
+body.light-theme #buscador .v5-page-shell,
+body.light-theme #exclusiones .v5-page-shell,
+body.light-theme #factores .v5-page-shell,
+body.light-theme #honorarios .v5-page-shell,
+body.light-theme #usuarios .v5-page-shell,
+body.light-theme #capacitaciones .capv5-shell,
+body.light-theme #manual.v526-library-page,
+body.light-theme #peas.v526-library-page,
+body.light-theme #cie10 .cie-shell{
+ box-sizing:border-box!important;width:100%!important;max-width:var(--hub-content-width)!important;
+ margin:0 auto!important;padding:var(--hub-header-inset) 34px 72px!important;
+}
+/* Library pages are the page shell themselves; no second header padding. */
+body.light-theme #manual.v526-library-page,body.light-theme #peas.v526-library-page{
+ min-height:calc(100vh - 70px)!important;
+}
+/* All headings follow Capacitaciones: eyebrow, title, description, then search. */
+body.light-theme #buscador .v5-page-head,
+body.light-theme #exclusiones .v5-page-head,
+body.light-theme #factores .v5-page-head,
+body.light-theme #honorarios .v5-page-head,
+body.light-theme #usuarios .v5-page-head,
+body.light-theme #capacitaciones .capv5-head,
+body.light-theme #manual .v526-page-head,
+body.light-theme #peas .v526-page-head,
+body.light-theme #cie10 .cie-head{
+ box-sizing:border-box!important;position:relative!important;
+ display:flex!important;flex-flow:column nowrap!important;align-items:flex-start!important;
+ justify-content:flex-start!important;
+ gap:0!important;margin:0 0 var(--hub-header-gap)!important;
+ padding:0!important;max-width:100%!important;min-height:0!important;
+ border:0!important;
+}
+body.light-theme #buscador .v5-page-head>div,
+body.light-theme #exclusiones .v5-page-head>div,
+body.light-theme #factores .v5-page-head>div,
+body.light-theme #honorarios .v5-page-head>div,
+body.light-theme #usuarios .v5-page-head>div,
+body.light-theme #capacitaciones .capv5-head>div,
+body.light-theme #manual .v526-page-head>div,
+body.light-theme #peas .v526-page-head>div,
+body.light-theme #cie10 .cie-head>div{
+ flex:none!important;min-width:0!important;max-width:100%!important;margin:0!important;
+}
+body.light-theme #buscador .v5-page-head>p,
+body.light-theme #exclusiones .v5-page-head>p,
+body.light-theme #factores .v5-page-head>p,
+body.light-theme #honorarios .v5-page-head>p,
+body.light-theme #usuarios .v5-page-head>p{
+ flex:none!important;align-self:flex-start!important;max-width:780px!important;margin:0!important;
+}
+/* Match exactly one text hierarchy, without title-specific width differences. */
+body.light-theme #buscador .v5-page-head h1,
+body.light-theme #exclusiones .v5-page-head h1,
+body.light-theme #factores .v5-page-head h1,
+body.light-theme #honorarios .v5-page-head h1,
+body.light-theme #usuarios .v5-page-head h1,
+body.light-theme #capacitaciones .capv5-head h2,
+body.light-theme #manual .v526-page-head h2,
+body.light-theme #peas .v526-page-head h2,
+body.light-theme #cie10 .cie-head h2{
+ max-width:none!important;margin:6px 0 10px!important;font-size:52px!important;
+ line-height:1.05!important;font-weight:590!important;letter-spacing:-.045em!important;
+}
+body.light-theme #buscador .v5-page-head p,
+body.light-theme #exclusiones .v5-page-head p,
+body.light-theme #factores .v5-page-head p,
+body.light-theme #honorarios .v5-page-head p,
+body.light-theme #usuarios .v5-page-head p,
+body.light-theme #capacitaciones .capv5-head p,
+body.light-theme #manual .v526-page-head p,
+body.light-theme #peas .v526-page-head p,
+body.light-theme #cie10 .cie-head p{
+ font-size:14px!important;line-height:1.55!important;margin:0!important;max-width:780px!important;
+}
+/* Document actions at the right; they should not consume title flow height. */
+body.light-theme #manual .v526-page-head>a,
+body.light-theme #peas .v526-page-head>a,
+body.light-theme #cie10 .cie-source,
+body.light-theme #capacitaciones .capv5-head>details{
+ position:absolute!important;right:0!important;top:7px!important;margin:0!important;
+ align-self:auto!important;
+}
+body.light-theme #manual .v526-page-head>div,
+body.light-theme #peas .v526-page-head>div,
+body.light-theme #capacitaciones .capv5-head>div{
+ padding-right:168px!important;
+}
+/* Compact search row shares the same top x alignment as the titles. */
+body.light-theme #manual .v526-search-shell,
+body.light-theme #peas .v526-search-shell,
+body.light-theme #manual .v526-library-grid,
+body.light-theme #peas .v526-library-grid,
+body.light-theme #peas .v526-filter-row{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ margin-left:0!important;margin-right:0!important;
+}
+body.light-theme #cie10 .cie-search-card{width:100%!important;max-width:100%!important;}
+body.light-theme #capacitaciones .capv5-search-card{padding:0!important;}
+/* Keep pagination / filters out of the search geometry. */
+@media(max-width:900px){
+ body.light-theme #manual .v526-page-head>div,
+ body.light-theme #peas .v526-page-head>div,
+ body.light-theme #capacitaciones .capv5-head>div{padding-right:0!important;}
+ body.light-theme #manual .v526-page-head>a,
+ body.light-theme #peas .v526-page-head>a,
+ body.light-theme #cie10 .cie-source,
+ body.light-theme #capacitaciones .capv5-head>details{
+   position:static!important;align-self:flex-start!important;margin-top:12px!important;
+ }
+}
+@media(max-width:650px){
+ :root{--hub-header-inset:30px;--hub-header-gap:20px;}
+ body.light-theme #buscador .v5-page-shell,
+ body.light-theme #exclusiones .v5-page-shell,
+ body.light-theme #factores .v5-page-shell,
+ body.light-theme #honorarios .v5-page-shell,
+ body.light-theme #usuarios .v5-page-shell,
+ body.light-theme #capacitaciones .capv5-shell,
+ body.light-theme #manual.v526-library-page,
+ body.light-theme #peas.v526-library-page,
+ body.light-theme #cie10 .cie-shell{padding:var(--hub-header-inset) 18px 54px!important;}
+ body.light-theme #buscador .v5-page-head h1,
+ body.light-theme #exclusiones .v5-page-head h1,
+ body.light-theme #factores .v5-page-head h1,
+ body.light-theme #honorarios .v5-page-head h1,
+ body.light-theme #usuarios .v5-page-head h1,
+ body.light-theme #capacitaciones .capv5-head h2,
+ body.light-theme #manual .v526-page-head h2,
+ body.light-theme #peas .v526-page-head h2,
+ body.light-theme #cie10 .cie-head h2{font-size:36px!important;}
+}

@@ -1,0 +1,53 @@
+/* v5.29 — full-bleed home EKG. New component; no legacy container styles apply. */
+html body.v5-theme .v529-full-ekg{
+  position:relative!important;
+  width:100vw!important;
+  height:118px!important;
+  margin:6px 0 24px!important;
+  margin-left:calc(50% - 50vw)!important;
+  overflow:hidden!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  pointer-events:none!important;
+  opacity:1!important;
+}
+html body.v5-theme .v529-full-ekg::before,
+html body.v5-theme .v529-full-ekg::after{content:none!important;display:none!important}
+html body.v5-theme .v529-full-ekg svg{
+  display:block!important;
+  width:100vw!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+}
+html body.v5-theme .v529-full-ekg path{fill:none!important;vector-effect:non-scaling-stroke!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body.v5-theme .v529-ekg-track{
+  stroke:rgba(55,180,255,.24)!important;
+  stroke-width:1.25!important;
+}
+html body.v5-theme .v529-ekg-trail{
+  stroke:#37B4FF!important;
+  stroke-width:3.2!important;
+  opacity:.52!important;
+  filter:drop-shadow(0 0 9px rgba(55,180,255,.52))!important;
+}
+html body.v5-theme .v529-ekg-head{
+  stroke:#37B4FF!important;
+  stroke-width:4.6!important;
+  opacity:1!important;
+  filter:drop-shadow(0 0 12px rgba(55,180,255,.88))!important;
+}
+html body.v5-theme .v529-ekg-dot{
+  fill:#F2FBFF!important;
+  stroke:#37B4FF!important;
+  stroke-width:2.2!important;
+  vector-effect:non-scaling-stroke!important;
+  filter:drop-shadow(0 0 11px rgba(55,180,255,.95))!important;
+}
+@media (max-width:760px){html body.v5-theme .v529-full-ekg{height:96px!important;margin-top:0!important}}

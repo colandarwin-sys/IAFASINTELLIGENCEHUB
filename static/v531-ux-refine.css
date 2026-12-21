@@ -1,0 +1,87 @@
+/* v5.31 · UX refinement — polish without changing business logic */
+:root{--ux-ink:#0B1F3A;--ux-muted:#667487;--ux-line:#DDE6EF;--ux-cyan:#37B4FF;--ux-blue:#1457FF;--ux-paper:#F2F5FB;--ux-soft:#F8FAFD}
+
+/* HOME: stronger search hierarchy, less landing-page spacing */
+body.v5-theme #inicio .v5-shell{padding-top:30px!important;padding-bottom:54px!important}
+body.v5-theme #inicio .v5-hero{min-height:480px!important;grid-template-columns:minmax(0,1.34fr) minmax(270px,.66fr)!important;gap:44px!important;padding:24px 0 40px!important}
+body.v5-theme #inicio .v5-hero h1{font-size:clamp(52px,6.35vw,92px)!important;margin:14px 0 22px!important}
+body.v5-theme #inicio .v5-hero p{font-size:16px!important;max-width:700px!important;margin-bottom:24px!important}
+body.v5-theme #inicio .v5-search-stage{max-width:790px!important;padding:14px!important;border-radius:24px!important;box-shadow:0 18px 48px rgba(5,7,13,.12)!important}
+body.v5-theme #inicio .v5-search-box{min-height:68px!important;padding:12px 14px 12px 17px!important;border-radius:16px!important}
+body.v5-theme #inicio .v5-search-box input{font-size:16px!important}
+body.v5-theme #inicio .v5-search-box button{min-height:42px!important;padding:0 18px!important;border-radius:12px!important}
+body.v5-theme #inicio .v5-search-hint{padding:11px 5px 0!important;font-size:11px!important}
+body.v5-theme #inicio .v5-orbit{height:350px!important;transform:scale(.86);transform-origin:center right}
+
+.v531-quick-search{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.v531-quick-search button{border:1px solid #D8E3EE;background:rgba(255,255,255,.75);color:#4D6277;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:650;cursor:pointer;transition:.18s ease}
+.v531-quick-search button:hover{background:#fff;border-color:#AFCFE6;color:#087DB7;transform:translateY(-1px)}
+.v531-quick-search span{display:inline-flex;align-items:center;color:#8997A7;font-size:10px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;margin-right:2px}
+
+/* EKG keeps identity but should not compete with the content */
+body.v5-theme #inicio .v529-full-ekg{opacity:.80!important;margin-top:-4px!important;margin-bottom:4px!important}
+
+/* Need-based entry: compact cards, stronger hierarchy */
+body.v5-theme #inicio .v5-section-line{padding:22px 0 18px!important;align-items:center!important}
+body.v5-theme #inicio .v5-section-line h2{font-size:32px!important;line-height:1.04!important}
+body.v5-theme #inicio .v5-section-line p{max-width:460px!important;font-size:13px!important}
+body.v5-theme #inicio .v5-module-grid{gap:10px!important}
+body.v5-theme #inicio .v5-module-grid button{min-height:178px!important;border-radius:20px!important;padding:18px!important;box-shadow:0 8px 24px rgba(5,7,13,.025)!important;position:relative!important}
+body.v5-theme #inicio .v5-module-grid button:hover{transform:translateY(-3px)!important;box-shadow:0 16px 34px rgba(5,7,13,.075)!important}
+body.v5-theme #inicio .v5-module-grid button span{font-size:10.5px!important;text-transform:uppercase!important;letter-spacing:.07em!important;font-weight:700!important}
+body.v5-theme #inicio .v5-module-grid button b{font-size:20px!important;letter-spacing:-.02em!important}
+body.v5-theme #inicio .v5-module-grid button p{font-size:12px!important;line-height:1.45!important;margin:5px 0!important;max-width:92%!important}
+body.v5-theme #inicio .v5-module-grid button i{width:32px!important;height:32px!important;font-size:15px!important}
+
+/* KPIs: context instead of isolated numbers */
+body.v5-theme #inicio .v5-stats{margin-top:34px!important;gap:10px!important;background:transparent!important}
+body.v5-theme #inicio .v5-stats>div{background:#fff!important;border:1px solid rgba(5,7,13,.07)!important;border-radius:18px!important;padding:18px 18px 16px!important;min-height:112px!important;box-shadow:0 8px 24px rgba(5,7,13,.035)!important}
+body.v5-theme #inicio .v5-stats strong{font-size:30px!important;line-height:1!important;letter-spacing:-.035em!important;color:var(--ux-ink)!important}
+body.v5-theme #inicio .v5-stats span{display:block!important;font-size:11.5px!important;font-weight:650!important;color:#50657A!important;margin-top:8px!important}
+body.v5-theme #inicio .v5-stats small{display:block;margin-top:5px;color:#8B98A7;font-size:10.5px;line-height:1.35}
+
+/* UNIVERSAL MODULE POLISH: same visual grammar across old and new screens */
+body.v5-theme .page>.topbar,body.v5-theme .page>.search-topbar{padding-top:42px!important;padding-bottom:22px!important}
+body.v5-theme .titleblock h2{font-size:46px!important;line-height:1!important}
+body.v5-theme .titleblock p{font-size:13.5px!important;margin-top:9px!important}
+body.v5-theme .v5-page-head{padding-top:10px!important;padding-bottom:24px!important}
+body.v5-theme .v5-page-head h1{font-size:46px!important}
+body.v5-theme .panel,body.v5-theme .v5-panel,body.v5-theme .v5-result-card{border-radius:20px!important}
+body.v5-theme .panel-head{padding-top:16px!important;padding-bottom:16px!important}
+body.v5-theme .v5-wide-search,body.v5-theme .v55-search{min-height:56px!important;border-radius:16px!important}
+body.v5-theme .v55-chips button,body.v5-theme .company-filter button,body.v5-theme .filter button{min-height:32px!important;padding:7px 11px!important}
+body.v5-theme .tablebox,body.v5-theme .v5-clean-table{border-radius:14px!important}
+body.v5-theme th{background:#F4F7FA!important;color:#607488!important}
+body.v5-theme tbody tr:hover td{background:#FAFCFE!important}
+
+/* Honorarios: make the calculation hierarchy easier to scan */
+body.v5-theme #honorarios .v5-team-row{min-height:48px!important;padding-top:10px!important;padding-bottom:10px!important}
+body.v5-theme #honorarios .v5-team-row strong{font-weight:650!important}
+body.v5-theme #honorarios .v5-team-row span{font-size:11px!important;color:#718196!important}
+body.v5-theme #honorarios .v5-team-row b{font-variant-numeric:tabular-nums!important}
+body.v5-theme #honorarios .v5-team-row:nth-of-type(2){background:#F8FBFD!important;border-radius:12px!important;padding-left:10px!important;padding-right:10px!important}
+body.v5-theme #honorarios .v5-total{border-radius:16px!important}
+
+/* Darbot: still discreet, but clearly identifiable as assistant */
+body.v5-theme .v55-darbot-launcher{transition:transform .18s ease,box-shadow .18s ease!important}
+body.v5-theme .v55-darbot-launcher:hover{transform:translateY(-2px)!important;box-shadow:0 18px 46px rgba(5,7,13,.25)!important}
+body.v5-theme .darwen-chat{border-radius:22px!important}
+
+@media(max-width:980px){
+  body.v5-theme #inicio .v5-hero{grid-template-columns:1fr!important;min-height:auto!important}
+  body.v5-theme #inicio .v5-orbit{display:none!important}
+  body.v5-theme #inicio .v5-module-grid{grid-template-columns:1fr 1fr!important}
+  body.v5-theme #inicio .v5-stats{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:620px){
+  body.v5-theme #inicio .v5-shell{padding:22px 16px 46px!important}
+  body.v5-theme #inicio .v5-hero h1{font-size:46px!important}
+  body.v5-theme #inicio .v5-search-box{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important}
+  body.v5-theme #inicio .v5-search-box button{grid-column:1/-1;width:100%!important}
+  body.v5-theme #inicio .v5-module-grid,body.v5-theme #inicio .v5-stats{grid-template-columns:1fr!important}
+  body.v5-theme #inicio .v5-section-line{display:block!important}
+  body.v5-theme #inicio .v5-section-line p{margin-top:10px!important}
+}
+
+/* v5.31 hotfix: remove only the horizontal divider above section heading */
+body.v5-theme #inicio .v5-section-line{border-top:none!important;}

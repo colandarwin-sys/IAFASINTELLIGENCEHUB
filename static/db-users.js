@@ -1,4 +1,5 @@
 (function(){
+  if (['localhost','127.0.0.1','::1'].includes(location.hostname) || location.protocol==='file:') return;
   const TOKEN_KEY='iafas_hub_api_token_v1';
   const SESSION_KEY='panel_ab_user';
   let apiReady=false;
@@ -11,6 +12,7 @@
     if(!isHosted())return path;
     if(path==='/api/health')return '/.netlify/functions/users?route=health';
     if(path==='/api/login')return '/.netlify/functions/users?route=login';
+    if(path==='/api/me')return '/.netlify/functions/users?route=me';
     if(path==='/api/users')return '/.netlify/functions/users?route=users';
     if(path.startsWith('/api/users/')){
       const route=path.slice('/api/'.length);
@@ -82,7 +84,7 @@
   }
 
   function canManageUsers(){
-    return !!sessionUser?.allowed && (sessionUser.allowed.includes('*')||sessionUser.allowed.includes('usuarios'));
+    return String(sessionUser?.name||'').trim().toLowerCase()==='dcolan';
   }
 
   window.renderUsersAdmin=async function(){
@@ -184,7 +186,7 @@
     try{
       const payload=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('loginUser').value,password:$('loginPass').value})});
       sessionStorage.setItem(TOKEN_KEY,payload.token);
-      sessionUser={...payload.user,allowed:apiUserAllowedModules(payload.user)};
+      sessionUser={...payload.user,allowed:apiUserAllowedModules(payload.user)};window.sessionUser=sessionUser;
       sessionStorage.setItem(SESSION_KEY,JSON.stringify(sessionUser));
       sessionStorage.removeItem(GUIDE_SEEN_KEY);
       $('loginScreen').classList.add('app-hidden');
@@ -193,6 +195,7 @@
       else USERS={[sessionUser.name]:sessionUser};
       applyAccess();
       init();
+      if(typeof syncCloudPublishedSources==='function')syncCloudPublishedSources();
       maybeOpenGuide();
     }catch(err){
       alert(err.message);
@@ -238,14 +241,17 @@
     }
     if(saved&&token){
       try{
-        sessionUser=JSON.parse(saved);
-        sessionUser={...sessionUser,allowed:apiUserAllowedModules(sessionUser)};
+        // Never restore role/permissions from editable browser storage.
+        const validated=await api('/api/me',{method:'GET'});
+        sessionUser={...validated.user,allowed:apiUserAllowedModules(validated.user)};window.sessionUser=sessionUser;
+        sessionStorage.setItem(SESSION_KEY,JSON.stringify(sessionUser));
         if(canManageUsers())await refreshUsers();
         else USERS={[sessionUser.name]:sessionUser};
         $('loginScreen').classList.add('app-hidden');
         $('appLayout').classList.remove('app-hidden');
         applyAccess();
         init();
+        if(typeof syncCloudPublishedSources==='function')syncCloudPublishedSources();
       }catch(_e){
         sessionStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(TOKEN_KEY);

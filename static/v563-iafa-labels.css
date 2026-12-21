@@ -1,0 +1,20 @@
+/* v5.62 — Consistent IAFA button typography; source names and filter values unchanged. */
+#buscador #abCompanyFilters button,
+#exclusiones #excCompanyFilters button,
+#factores .v55-factor-quick button,
+#honorarios .v57-iafa-slicer button,
+#capacitaciones #cap134IafaCards button,
+#capacitaciones #cap70IafaFilters button,
+ #capacitaciones .capv5-iafa-list button:not(.cap136-iafa-card) > span{
+  font-weight: 400 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+/* Specific active variants must not return to bold. */
+#buscador #abCompanyFilters button.active,
+#exclusiones #excCompanyFilters button.active,
+#honorarios .v57-iafa-slicer button.active,
+#capacitaciones #cap70IafaFilters button.active{
+  font-weight: 400 !important;
+  text-transform: none !important;
+}

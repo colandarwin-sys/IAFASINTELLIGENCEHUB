@@ -1,0 +1,4 @@
+/* Navigation is always generated from authorized modules. Defense in depth. */
+.v516-nav .v516-slot[hidden],.v516-nav [data-module][hidden],.v516-nav .v517-hidden{display:none!important}
+.v516-nav .v516-menu-slot .v5-pop [hidden]{display:none!important}
+body.limited-role .v516-nav [data-v516-group="usuarios"],body.limited-role .v516-nav [data-admin-only]{display:none!important}

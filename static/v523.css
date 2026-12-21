@@ -1,0 +1,54 @@
+/* v5.23 - Effective AB typography fix. Loaded LAST on purpose. */
+html body.v5-theme #buscador #conditionsState,
+html body.v5-theme #buscador #exceptionsState,
+html body.v5-theme #buscador #conditionsDetail,
+html body.v5-theme #buscador #exceptionsDetail,
+html body.v5-theme #buscador #cond,
+html body.v5-theme #buscador #exc,
+html body.v5-theme #buscador #detalles,
+html body.v5-theme #buscador .v5-details-copy,
+html body.v5-theme #buscador .v5-details-copy * {
+  font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif !important;
+  color:#667487 !important;
+  font-weight:400 !important;
+  font-size:12.5px !important;
+  line-height:1.68 !important;
+  letter-spacing:0 !important;
+}
+html body.v5-theme #buscador #conditionsState,
+html body.v5-theme #buscador #exceptionsState {
+  font-size:12px !important;
+  font-weight:400 !important;
+}
+html body.v5-theme #buscador #abMedsList .ab-med-row {
+  font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif !important;
+  font-weight:400 !important;
+}
+html body.v5-theme #buscador #abMedsList .ab-med-code {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  min-width:0 !important;
+  font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif !important;
+  color:#0799DF !important;
+  font-weight:600 !important;
+  font-size:11.5px !important;
+  line-height:1.35 !important;
+  letter-spacing:0 !important;
+}
+html body.v5-theme #buscador #abMedsList .ab-med-desc {
+  font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif !important;
+  color:#667487 !important;
+  font-weight:400 !important;
+  font-size:11.2px !important;
+  line-height:1.5 !important;
+  letter-spacing:0 !important;
+  text-transform:uppercase !important;
+}
+html body.v5-theme #buscador #abMedsList .ab-med-hit {
+  font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif !important;
+  font-size:10.8px !important;
+  font-weight:500 !important;
+  color:#0799DF !important;
+}

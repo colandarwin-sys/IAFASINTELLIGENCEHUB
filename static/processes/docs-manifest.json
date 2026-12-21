@@ -1,0 +1,168 @@
+{
+  "aud-concurrente": {
+    "summary": [
+      {
+        "name": "Resumen del Procedimiento Aud. Concurrente.pdf",
+        "url": "static/processes/docs/aud-concurrente/summary/summary-1.pdf",
+        "type": "pdf",
+        "excerpt": "El procedimiento de Auditoría Concurrente Hospitalaria Médica y de Enfermería tiene como finalidad supervisar y evaluar la atención brindada a los pacietes durante su hospitalización, verificando que los procesos asistenciales se desarrollen de manera oportuna, segura y conforme a los estándares de calidad establecidos. El proceso inicia con la distribución mensual de pacientes entre los auditores médicos y de enfermería, según el piso de hospitalización o especialidad asignada. A través del sistema MV, los auditores revisan las historias clínicas digitales y los registros correspondientes a cada paciente. La auditoría médica evalúa la pertinencia de los diagnósticos, exámenes auxiliares, tratamientos, medicamentos, materiales, procedimientos y dispositivos médicos especiales (OPME), así como la integridad de las notas médicas, documentos quirúrgicos y registros de alta. Esta evaluación"
+      }
+    ],
+    "procedure": [
+      {
+        "name": "PR-AS-AME-01 PROCEDIMIENTO DE AUDITOR#U00cdA CONCURRENTE HOSPITALARIA M#U00c9DICA Y ENFERMER#U00cdA.pdf",
+        "url": "static/processes/docs/aud-concurrente/procedure/procedure-1.pdf",
+        "type": "pdf"
+      }
+    ],
+    "formats": []
+  },
+  "aud-paquetes": {
+    "summary": [
+      {
+        "name": "Resumen Procedimiento Auditor#U00eda M#U00e9dica de Paquetes Quir#U00fargicos.pdf",
+        "url": "static/processes/docs/aud-paquetes/summary/summary-1.pdf",
+        "type": "pdf",
+        "excerpt": "El procedimiento de Auditoría Médica de Paquetes Quirúrgicos tiene como finalidad evaluar los expedientes clínicos de pacientes intervenidos quirúrgicamente bajo paquetes previamente establecidos y convenidos con las Instituciones Administradoras de Fondos de Aseguramiento en Salud (IAFAS). Permite verificar la pertinencia de los servicios, medicamentos e insumos utilizados, su sustento clínico y el cumplimiento de las condiciones pactadas, promoviendo el uso eficiente de los recursos institucionales y una adecuada facturación. El proceso inicia en Facturación de Cuentas Hospitalarias, con la recepción de los expedientes quirúrgicos y su documento de control por parte de la Asistente de Auditoría Médica y Enfermería. Se verifica la concordancia de los datos del paciente, número de atención y compañía aseguradora, para posteriormente remitir la documentación al Auditor de Central de Autor"
+      }
+    ],
+    "procedure": [
+      {
+        "name": "PR-GAME-AME-02 PROCEDIMIENTO DE AUDITOR#U00cdA M#U00c9DICA DE PAQUETES QUIR#U00daRGICOS.pdf",
+        "url": "static/processes/docs/aud-paquetes/procedure/procedure-1.pdf",
+        "type": "pdf"
+      }
+    ],
+    "formats": [
+      {
+        "name": "CAGH-AS-AME-01-LEVANTAMIENTO DE OBSERVACIONES AUDITOR#U00cdA M#U00c9DICA #U2013 IAFAS.docx",
+        "url": "static/processes/docs/aud-paquetes/formats/formats-1.docx",
+        "type": "docx"
+      }
+    ]
+  },
+  "aud-emergencia": {
+    "summary": [],
+    "procedure": [],
+    "formats": []
+  },
+  "aud-retrospectiva": {
+    "summary": [
+      {
+        "name": "Resumen del Procedimiento.pdf",
+        "url": "static/processes/docs/aud-retrospectiva/summary/summary-1.pdf",
+        "type": "pdf",
+        "excerpt": "El procedimiento de Auditoría Retrospectiva Hospitalaria Médica y de Enfermería tiene como finalidad evaluar las historias clínicas cerradas después del alta del paciente, verificando la integridad de la documentación, la calidad de los registros asistenciales y el cumplimiento de los requisitos normativos e institucionales. Permite identificar hallazgos, inconsistencias y oportunidades de mejora, garantizando la trazabilidad de la atención brindada. El proceso inicia cuando Archivo Médico solicita una auditoría retrospectiva por motivo de reclamos, quejas, requerimientos legales o necesidades institucionales, mediante el Formato de Solicitud de Auditoría Retrospectiva de Historia Clínica Hospitalaria (CAGH-GAME-AME-03). La Asistente de Auditoría Médica recibe la solicitud, la registra en el Registro de Control y Seguimiento de Historias Clínicas Cerradas (CAGH-GAME-AME-04) y deriva la d"
+      }
+    ],
+    "procedure": [
+      {
+        "name": "PR-GAMC-AME-04 PROCEDIMIENTO AUDITORIA RETROSPECTIVA HOSPITALARIA.pdf",
+        "url": "static/processes/docs/aud-retrospectiva/procedure/procedure-1.pdf",
+        "type": "pdf"
+      }
+    ],
+    "formats": [
+      {
+        "name": "CAGH-GAME-AME-03 — Solicitud de Auditoría Retrospectiva de Historia Clínica Hospitalaria (actualizado).docx",
+        "url": "static/processes/docs/aud-retrospectiva/formats/formats-1.docx",
+        "type": "docx",
+        "visual_preview": "static/processes/docs/aud-retrospectiva/formats/formats-1-preview.pdf",
+        "preview": "FORMATO DE SOLICITUD DE AUDITORÍA RETROSPECTIVA DE HISTORIA CLÍNICA HOSPITALARIA\nDatos Generales de la Solicitud (Describa los ítems)\nFecha de Solicitud\nÁrea Solicitante\nNombre del Solicitante\nCargo del Solicitante\nNombre del Paciente\nN° Historia Clínica\nMotivo de la Solicitud (Marque con una X)\nReclamo de paciente            ☐\nEvento Adverso                      ☐\nSolicitud de Dirección           ☐\nCopia de HC Fedetada          ☐\nSolicitud de área Legal          ☐\n\"Toda solicitud debe tener adjunta la documentación que avale el requerimiento\"\nRegistro de Solicitud y Recepción\nRESPONSABLE\nFIRMA Y SELLO\nFECHA Y HORA\nFecha de Entrega:\n\nHora de Entrega:\nAuditoría Médica\nFecha de Recepción:\n\nHora de Recepción:"
+      },
+      {
+        "name": "CAGH-GAME-AME-04-REGISTRO DE CONTROL Y SEGUIMIENTO DE AUDITOR#U00cdA RETROSPECTIVA REALIZADA (1).docx",
+        "url": "static/processes/docs/aud-retrospectiva/formats/formats-2.docx",
+        "type": "docx"
+      },
+      {
+        "name": "CAGH-GAME-AME-05-FORMATO DE CONFORMIDAD DE AUDITORIA RETROSPECTIVA (1).docx",
+        "url": "static/processes/docs/aud-retrospectiva/formats/formats-3.docx",
+        "type": "docx"
+      },
+      {
+        "name": "CAGH-GAME-AME-06 — Matriz de Hallazgos de Auditoría Retrospectiva Hospitalaria (actualizado).docx",
+        "url": "static/processes/docs/aud-retrospectiva/formats/formats-4.docx",
+        "type": "docx",
+        "visual_preview": "static/processes/docs/aud-retrospectiva/formats/formats-4-preview.pdf",
+        "preview": "MATRIZ DE HALLAZGOS DE AUDITORÍA RETROSPECTIVA HOSPITALARIA\n________________________________\nNombres y Apellidos\nFirma y sello de Auditor Responsable\nDATOS\nFECHA DE AUDITORÍA\nNÚMERO DE ATENCIÓN\nNOMBRE DEL PACIENTE\nAUDITOR RESPONSABLE\nTIPO DE AUDITORÍA\nMÉDICA                                 ☐\nENFERMERÍA                               ☐\nHALLAZGOS ENCONTRADOS\nN°\nTIPO DE HALLAZGO\nPROFESIONAL RESPONSABLE DEL HALLAZGO\nDESCRIPCIÓN DEL HALLAZGO\nREQUIERE NOTA ACARATORIA (SI/NO)\nOBSERVACIONES ADICIONALES (Solo en caso de ser necesario)\n________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________"
+      }
+    ]
+  },
+  "aud-cpm": {
+    "summary": [],
+    "procedure": [],
+    "formats": []
+  },
+  "aud-nota": {
+    "summary": [
+      {
+        "name": "Resumen del procedimiento Nota Aclatoria.pdf",
+        "url": "static/processes/docs/aud-nota/summary/summary-1.pdf",
+        "type": "pdf",
+        "excerpt": "El procedimiento de Gestión, Elaboración y Validación de la Nota Aclaratoria en la Historia Clínica tiene como finalidad establecer los lineamientos para aclarar errores materiales, omisiones involuntarias o imprecisiones en los registros clínicos, garantizando su integridad, autenticidad y trazabilidad. La nota aclaratoria constituye un registro adicional que permite precisar información previamente documentada, sin modificar, eliminar ni sustituir el contenido original de la historia clínica, preservando su validez médico-legal. El proceso puede iniciarse a partir de observaciones identificadas durante auditorías médicas concurrentes o retrospectivas, solicitudes de pacientes o errores detectados por el propio profesional asistencial. Cuando la solicitud proviene del paciente, Archivo Médico la comunica a Auditoría Médica; cuando es identificada por el profesional, este informa directa"
+      }
+    ],
+    "procedure": [
+      {
+        "name": "PR-GAME-AME-05 PROCEDIMIENTO DE GESTI#U00d3N, ELABORACI#U00d3N Y VALIDACI#U00d3.pdf",
+        "url": "static/processes/docs/aud-nota/procedure/procedure-1.pdf",
+        "type": "pdf"
+      }
+    ],
+    "formats": [
+      {
+        "name": "CAGH-GAME-AME-02_Formato de Trazabilidad de Nota Aclaratoria.docx",
+        "url": "static/processes/docs/aud-nota/formats/formats-1.docx",
+        "type": "docx"
+      },
+      {
+        "name": "FO-GAME-AME-03 NOTA ACLARATORIA.docx",
+        "url": "static/processes/docs/aud-nota/formats/formats-2.docx",
+        "type": "docx"
+      }
+    ]
+  },
+  "aud-cuentas": {
+    "summary": [
+      {
+        "name": "Resumen del Procedimiento de Auditoria de Cuentas Cerradas.pdf",
+        "url": "static/processes/docs/aud-cuentas/summary/summary-1.pdf",
+        "type": "pdf",
+        "excerpt": "El procedimiento de Auditoría de Cuentas Cerradas tiene como finalidad verificar la integridad, pertinencia clínica, valorización y trazabilidad de las prestaciones realizadas a pacientes con cobertura de una Institución Administradora de Fondos de Aseguramiento en Salud (IAFAS). Comprende la revisión de expedientes ambulatorios, hospitalarios y paquetes quirúrgicos, asegurando el cumplimiento de las condiciones contractuales, la correcta facturación de los servicios y la prevención de glosas, devoluciones y pérdidas económicas. El proceso inicia cuando el área de Facturación organiza y entrega los expedientes clínicoadministrativos cerrados a Auditoría Médica, dentro de los cinco días hábiles posteriores al alta o cierre de atención, ampliándose a siete días cuando se requieren informes de Anatomía Patológica. La Asistente de Auditoría Médica recibe, verifica y distribuye los expediente"
+      }
+    ],
+    "procedure": [
+      {
+        "name": "PR-GAMC-AME-06 PROCEDIMIENTO AUDITORIA DE CUENTAS CERRADAS..pdf",
+        "url": "static/processes/docs/aud-cuentas/procedure/procedure-1.pdf",
+        "type": "pdf"
+      }
+    ],
+    "formats": [
+      {
+        "name": "CAGH-AS-AME-01-LEVANTAMIENTO DE OBSERVACIONES AUDITOR#U00cdA M#U00c9DICA #U2013 IAFAS.docx",
+        "url": "static/processes/docs/aud-cuentas/formats/formats-1.docx",
+        "type": "docx"
+      }
+    ]
+  },
+  "conv-planificacion": {
+    "summary": [
+      {
+        "name": "Resumen PR-GAMC-COV-01 — Planificación y Desarrollo de Convenios Prestacionales.pdf",
+        "url": "static/processes/docs/conv-planificacion/summary/summary-1.pdf",
+        "type": "pdf",
+        "excerpt": "El procedimiento de Planificación y Desarrollo de Convenios Prestacionales tiene como finalidad evaluar las solicitudes tarifarias, prestacionales, contractuales u operativas vinculadas a convenios, determinando su viabilidad y sustentando su continuidad, derivación o cierre documentado. El proceso inicia con la identificación de una necesidad u oportunidad relacionada con contratos nuevos, adendas, UPSS o servicios, tarifarios, nuevas prestaciones o modificaciones de Datos Maestros. El Coordinador de Convenios recibe, registra y valida la solicitud en el Informe de Planificación y Desarrollo de Convenios, clasifica el requerimiento y verifica los criterios establecidos en el Anexo N.° 01. Si existen observaciones, solicita su subsanación; si no procede, documenta el sustento y concluye la solicitud. Durante la evaluación, el Supervisor de Pricing realiza el análisis económico según la naturaleza del requerimiento, mediante el procedimiento de Análisis de precios por servicio o de Análisis de factibilidad de servicios, equipos y compañías, según corresponda. Remite el resultado preliminar o propuesta inicial en un plazo de uno a quince días hábiles. Para prestaciones urgentes, se contempla la modalidad Fast Track, cuya evaluación preliminar debe regularizarse integralmente antes de considerar su incorporación a financiadores. El Coordinador de Convenios revisa el sustento económico, solicita precisiones cuando corresponda y coordina las validaciones técnicas, económicas, operativas y contractuales con las áreas competentes. Asimismo, realiza simulaciones mediante la calculadora funcional y/o los mecanismos de pago definidos, identificando impactos, restricciones y riesgos, en una etapa de uno a diez días hábiles. Finalmente, el Coordinador de Convenios consolida los resultados, sustentos y condiciones objetivo de negociación, cuando corresponda, y eleva el informe con las validaciones completas a la Gerencia de Auditoría Médica y Convenios. La Gerencia determina si el expediente es observado, conforme o no conforme, en un plazo de un día hábil. Si es observado, se gestionan los ajustes requeridos; si es conforme, se aprueba su continuidad y se deriva al procedimiento de Negociación y Formalización de Convenios Prestacionales; si es no conforme, se documenta la decisión y se finaliza el procedimiento. Este procedimiento permite fortalecer la toma de decisiones sustentada y trazable, la sostenibilidad económica y la gestión de riesgos, en alineación con los objetivos institucionales. Su seguimiento contempla la medición mensual del tiempo promedio de atención de solicitudes y del índice de resolución de solicitudes."
+      }
+    ],
+    "procedure": [
+      {
+        "name": "PR-GAMC-COV-01 — Procedimiento de Planificación y Desarrollo de Convenios Prestacionales (V.01).pdf",
+        "url": "static/processes/docs/conv-planificacion/procedure/procedure-1.pdf",
+        "type": "pdf"
+      }
+    ],
+    "formats": []
+  }
+}

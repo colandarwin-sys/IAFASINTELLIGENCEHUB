@@ -1,0 +1,78 @@
+/* v5.30 EKG FIX — static trace + one continuous moving glow trail attached to the dot. */
+html body.v5-theme .v529-full-ekg.v530-ekg{
+  position:relative!important;
+  left:50%!important;
+  width:100vw!important;
+  width:100dvw!important;
+  max-width:none!important;
+  height:118px!important;
+  margin:6px 0 24px!important;
+  transform:translateX(-50%)!important;
+  overflow:hidden!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  pointer-events:none!important;
+  opacity:1!important;
+  isolation:isolate!important;
+}
+
+html body.v5-theme .v530-ekg svg{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+}
+
+html body.v5-theme .v530-ekg path{
+  fill:none!important;
+  vector-effect:non-scaling-stroke!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+
+/* The complete EKG never moves. */
+html body.v5-theme .v530-ekg .v529-ekg-track{
+  stroke:rgba(55,180,255,.28)!important;
+  stroke-width:1.35!important;
+  opacity:1!important;
+}
+
+/* Only this short segment is redrawn behind the dot. */
+html body.v5-theme .v530-ekg .v530-ekg-tail{
+  stroke:#37B4FF!important;
+  stroke-width:3.4!important;
+  opacity:.68!important;
+  filter:drop-shadow(0 0 5px rgba(55,180,255,.95)) drop-shadow(0 0 13px rgba(55,180,255,.48))!important;
+  will-change:d!important;
+}
+
+/* Old second moving line is deliberately disabled. */
+html body.v5-theme .v530-ekg .v530-ekg-head{
+  display:none!important;
+}
+
+html body.v5-theme .v530-ekg .v530-ekg-dot{
+  fill:#F2FBFF!important;
+  stroke:#37B4FF!important;
+  stroke-width:2.1!important;
+  vector-effect:non-scaling-stroke!important;
+  filter:drop-shadow(0 0 6px rgba(55,180,255,1)) drop-shadow(0 0 15px rgba(55,180,255,.9))!important;
+  will-change:cx,cy!important;
+}
+
+@media (max-width:760px){
+  html body.v5-theme .v529-full-ekg.v530-ekg{
+    height:96px!important;
+    margin-top:0!important;
+  }
+}

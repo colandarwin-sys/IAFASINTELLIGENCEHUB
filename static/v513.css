@@ -1,0 +1,108 @@
+/* v5.13 — alignment + AB decision + typography + EKG quality */
+:root{--v513-cyan:#37B4FF;--v513-ink:#05070D;--v513-muted:#687582}
+/* navigation: equal baseline, equal spacing, admin last in markup */
+html body.v5-theme .v5-topbar{height:76px!important}
+html body.v5-theme .v5-nav{display:flex!important;align-items:stretch!important;justify-content:center!important;gap:22px!important;height:76px!important}
+html body.v5-theme .v5-nav>.v55-nav-main,
+html body.v5-theme .v5-nav>.v55-nav-group{height:76px!important;display:flex!important;align-items:center!important;margin:0!important;padding:0!important;position:relative!important}
+html body.v5-theme .v55-nav-group{gap:2px!important}
+html body.v5-theme .v5-topbar .v55-nav-main{height:76px!important;padding:0 2px!important;margin:0!important;display:inline-flex!important;align-items:center!important;line-height:1!important;font-weight:400!important;color:#5d6874!important;background:transparent!important;border-radius:0!important}
+html body.v5-theme .v5-topbar .v55-nav-toggle{width:18px!important;height:76px!important;padding:0!important;margin:0!important;display:inline-grid!important;place-items:center!important;background:transparent!important;border:0!important;border-radius:0!important}
+html body.v5-theme .v5-topbar .v55-nav-toggle svg{width:12px!important;height:12px!important;stroke:#8b96a1!important;stroke-width:1.7!important}
+html body.v5-theme .v5-topbar .v55-nav-main.active{color:#3b4651!important;background:transparent!important}
+html body.v5-theme .v5-topbar .v55-nav-main.active::after{left:0!important;right:0!important;bottom:15px!important;height:2px!important;background:var(--v513-cyan)!important;border-radius:2px!important}
+@media(max-width:1500px){html body.v5-theme .v5-nav{gap:16px!important}.v5-topbar{padding-left:24px!important;padding-right:24px!important}}
+
+/* Home EKG: continuous turquoise trace + moving bright pulse like login */
+html body.v5-theme .v55-home-ekg{height:92px!important;margin:10px 0 28px!important;overflow:hidden!important}
+html body.v5-theme .v55-home-ekg .track{stroke:rgba(55,180,255,.58)!important;stroke-width:1.9!important;opacity:1!important;stroke-dasharray:none!important;filter:none!important}
+html body.v5-theme .v55-home-ekg .pulse,
+html body.v5-theme .v55-home-ekg .v512-home-ekg-pulse{stroke:#37B4FF!important;stroke-width:2.8!important;stroke-dasharray:210 1950!important;animation:v513HomePulse 4.6s linear infinite!important;filter:drop-shadow(0 0 7px rgba(55,180,255,.72))!important}
+html body.v5-theme .v55-home-ekg .v59-home-ekg-dot{fill:#37B4FF!important;filter:drop-shadow(0 0 8px rgba(55,180,255,.95))!important}
+@keyframes v513HomePulse{from{stroke-dashoffset:0}to{stroke-dashoffset:-2160}}
+
+/* AB details: regular body weight and consistent typography */
+html body.v5-theme #buscador .v5-detail-grid p,
+html body.v5-theme #buscador .v5-details-copy p,
+html body.v5-theme #buscador #conditionsState,
+html body.v5-theme #buscador #exceptionsState,
+html body.v5-theme #buscador #conditionsDetail,
+html body.v5-theme #buscador #exceptionsDetail,
+html body.v5-theme #buscador #cond,
+html body.v5-theme #buscador #exc,
+html body.v5-theme #buscador #detalles{font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif!important;font-weight:400!important;color:#172331!important;font-size:13px!important;line-height:1.62!important}
+html body.v5-theme #buscador .v5-state strong{font-weight:400!important}
+
+/* related medicines: regular text; code is turquoise text, no pill */
+html body.v5-theme #abMedsList .ab-med-row{display:grid!important;grid-template-columns:86px minmax(0,1fr) 100px!important;align-items:center!important;gap:14px!important;padding:13px 0!important;border-top:1px solid #e5ebf1!important;font-weight:400!important}
+html body.v5-theme #abMedsList .ab-med-code{display:block!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;min-width:0!important;color:#0799DF!important;font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif!important;font-weight:600!important;font-size:12px!important;line-height:1.3!important}
+html body.v5-theme #abMedsList .ab-med-desc{font-family:"Segoe UI Variable Text","Aptos","Segoe UI",Arial,sans-serif!important;font-weight:400!important;color:#273441!important;font-size:12.5px!important;line-height:1.45!important}
+html body.v5-theme #abMedsList .ab-med-hit{font-weight:500!important;color:#0799DF!important;font-size:11px!important;text-align:right!important}
+
+/* Quick decision: all content stays inside right card */
+html body.v5-theme #buscador .v5-result-layout{grid-template-columns:minmax(0,1fr) 340px!important;align-items:start!important}
+html body.v5-theme .v513-decision-note{width:100%!important;max-width:340px!important;overflow:hidden!important;padding:26px!important}
+html body.v5-theme .v513-decision-note h3{font-size:21px!important;line-height:1.3!important;color:#37B4FF!important;font-weight:650!important;margin:8px 0 18px!important;overflow-wrap:anywhere!important}
+html body.v5-theme .v513-decision-note>div:not(.v5-kicker){display:grid!important;grid-template-columns:110px minmax(0,1fr)!important;gap:12px!important;align-items:start!important}
+html body.v5-theme .v513-decision-note>div span{font-size:10px!important;line-height:1.35!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:#82A8C2!important}
+html body.v5-theme .v513-decision-note>div b{min-width:0!important;text-align:right!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11.5px!important;line-height:1.45!important;font-weight:500!important;color:#fff!important}
+@media(max-width:980px){html body.v5-theme #buscador .v5-result-layout{grid-template-columns:1fr!important}html body.v5-theme .v513-decision-note{max-width:none!important;position:static!important}}
+
+/* v5.21 - Decisión rápida vertical y limpia */
+html body.v5-theme #buscador .v513-decision-note{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:340px!important;
+  padding:26px 26px 24px!important;
+  overflow:hidden!important;
+}
+html body.v5-theme #buscador .v513-decision-note>.v5-kicker{
+  margin:0 0 6px!important;
+}
+html body.v5-theme #buscador .v513-decision-note>h3{
+  margin:4px 0 18px!important;
+  padding:0 0 18px!important;
+  border-bottom:1px solid rgba(255,255,255,.14)!important;
+  color:#37B4FF!important;
+  font-size:21px!important;
+  line-height:1.32!important;
+  font-weight:650!important;
+}
+html body.v5-theme #buscador .v513-decision-note>div:not(.v5-kicker):not(.v57-quick-grid){
+  display:block!important;
+  width:100%!important;
+  padding:13px 0 14px!important;
+  border-top:0!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+}
+html body.v5-theme #buscador .v513-decision-note>div:not(.v5-kicker):not(.v57-quick-grid) span{
+  display:block!important;
+  margin:0 0 6px!important;
+  color:#82A8C2!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+  letter-spacing:.08em!important;
+  text-transform:uppercase!important;
+  font-weight:500!important;
+}
+html body.v5-theme #buscador .v513-decision-note>div:not(.v5-kicker):not(.v57-quick-grid) b{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  color:#fff!important;
+  text-align:left!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+  font-weight:500!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body.v5-theme #buscador .v513-decision-note>.v57-quick-grid{
+  display:none!important;
+}
+html body.v5-theme #buscador .v513-decision-note>div:last-child{
+  border-bottom:0!important;
+  padding-bottom:0!important;
+}

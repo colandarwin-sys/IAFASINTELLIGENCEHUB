@@ -1,0 +1,48 @@
+/* IAFAS Intelligence Hub v5.27 — EKG head + luminous tail */
+:root{--v527-cyan:#37B4FF;--v527-cyan-soft:#7DD1FF}
+
+/* Login: base trace + travelling luminous tail + bright head */
+html body .v5-login-pulse{opacity:.95!important;overflow:visible!important}
+html body .v5-login-pulse svg{overflow:visible!important}
+html body .v58-login-ekg-track{
+  stroke:rgba(55,180,255,.22)!important;stroke-width:1.45!important;fill:none!important;
+}
+html body .v58-login-ekg-pulse{
+  fill:none!important;stroke:var(--v527-cyan)!important;stroke-width:3!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+  path-length:1000;
+  stroke-dasharray:115 885!important;
+  stroke-dashoffset:0;
+  animation:v527EkgTailLogin 4.6s linear infinite!important;
+  filter:drop-shadow(0 0 6px rgba(55,180,255,.82)) drop-shadow(0 0 14px rgba(55,180,255,.28))!important;
+}
+html body .v58-login-ekg-dot{
+  fill:#B9E8FF!important;stroke:var(--v527-cyan)!important;stroke-width:1.8!important;
+  filter:drop-shadow(0 0 7px rgba(55,180,255,.98)) drop-shadow(0 0 15px rgba(55,180,255,.72))!important;
+}
+@keyframes v527EkgTailLogin{from{stroke-dashoffset:0}to{stroke-dashoffset:-1000}}
+
+/* Home: same head + tail language, on a clean continuous turquoise trace */
+html body.v5-theme .v55-home-ekg{height:92px!important;margin:10px 0 28px!important;overflow:visible!important}
+html body.v5-theme .v55-home-ekg svg{overflow:visible!important}
+html body.v5-theme .v55-home-ekg .track{
+  stroke:rgba(55,180,255,.34)!important;stroke-width:1.55!important;fill:none!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;stroke-dasharray:none!important;
+}
+html body.v5-theme .v55-home-ekg .pulse,
+html body.v5-theme .v55-home-ekg .v512-home-ekg-pulse{
+  fill:none!important;stroke:var(--v527-cyan)!important;stroke-width:3!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-dasharray:115 885!important;stroke-dashoffset:0;
+  animation:v527EkgTailHome 4.8s linear infinite!important;
+  filter:drop-shadow(0 0 6px rgba(55,180,255,.82)) drop-shadow(0 0 13px rgba(55,180,255,.26))!important;
+}
+html body.v5-theme .v55-home-ekg .v59-home-ekg-dot{
+  fill:#B9E8FF!important;stroke:var(--v527-cyan)!important;stroke-width:1.6!important;
+  filter:drop-shadow(0 0 7px rgba(55,180,255,.98)) drop-shadow(0 0 14px rgba(55,180,255,.65))!important;
+}
+@keyframes v527EkgTailHome{from{stroke-dashoffset:0}to{stroke-dashoffset:-1000}}
+
+@media (prefers-reduced-motion:reduce){
+  html body .v58-login-ekg-pulse,html body.v5-theme .v55-home-ekg .pulse,html body.v5-theme .v55-home-ekg .v512-home-ekg-pulse{animation-duration:7s!important}
+}

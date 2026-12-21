@@ -1,0 +1,44 @@
+/* Darbook v1 · notebook-style source workspace */
+#darbook{background:#F2F5FB!important;color:#07152F!important}
+.db-shell{max-width:1540px;margin:0 auto;padding:34px 28px 54px}
+.db-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.db-head-copy .v5-kicker{margin-bottom:10px}.db-head h1{font-size:48px;line-height:1;margin:0;letter-spacing:-.045em;font-weight:620}.db-head p{margin:10px 0 0;color:#607188;font-size:14px;max-width:760px;line-height:1.55}
+.db-head-actions{display:flex;gap:10px;align-items:center}.db-btn{border:1px solid #D8E3EF;background:#fff;color:#15314F;border-radius:12px;padding:10px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.db-btn:hover{border-color:#AFCDE8;transform:translateY(-1px)}.db-btn.primary{background:#081B38;color:#fff;border-color:#081B38}.db-btn.primary:hover{background:#0D2B58}.db-btn.danger{color:#B42318}
+.db-layout{display:grid;grid-template-columns:280px minmax(0,1fr) 330px;gap:14px;min-height:690px}
+.db-pane{background:#fff;border:1px solid #DFE7F0;border-radius:20px;box-shadow:0 10px 26px rgba(8,21,47,.045);overflow:hidden;min-width:0}
+.db-pane-head{padding:16px 17px;border-bottom:1px solid #E9EFF5;display:flex;align-items:center;justify-content:space-between;gap:10px}.db-pane-head h3{margin:0;font-size:14px}.db-pane-head span{font-size:10px;color:#8997A8}
+.db-notebook-select{padding:12px 14px;border-bottom:1px solid #EEF2F6}.db-notebook-select select{width:100%;border:1px solid #DDE6EF;border-radius:12px;padding:10px 11px;background:#F9FBFD;color:#17304C;font-size:12px}
+.db-sources{padding:10px;display:grid;gap:7px;max-height:555px;overflow:auto}.db-source{border:1px solid transparent;background:#F8FAFD;border-radius:13px;padding:11px;cursor:pointer}.db-source:hover,.db-source.active{border-color:#CFE0F1;background:#F2F8FF}.db-source b{display:block;font-size:11.5px;color:#17304C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db-source small{display:block;margin-top:4px;color:#8492A4;font-size:9.5px}.db-source .db-source-type{display:inline-flex;margin-top:7px;padding:3px 7px;border-radius:999px;background:#EAF4FF;color:#1664B8;font-size:8.5px;font-weight:800;text-transform:uppercase}
+.db-empty{padding:30px 20px;text-align:center;color:#8A98A9;font-size:12px;line-height:1.5}.db-source-foot{padding:12px;border-top:1px solid #EEF2F6}.db-source-foot .db-btn{width:100%}
+.db-chat{display:flex;flex-direction:column;min-height:690px}.db-chat-top{padding:18px 20px;border-bottom:1px solid #E8EEF5;display:flex;justify-content:space-between;gap:18px;align-items:center}.db-chat-title b{font-size:15px}.db-chat-title span{display:block;font-size:10px;color:#8190A2;margin-top:4px}.db-mode{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:999px;background:#EDF7F4;color:#08765E;font-size:9.5px;font-weight:800}.db-mode:before{content:"";width:7px;height:7px;border-radius:50%;background:#16B387}
+.db-messages{flex:1;padding:20px;overflow:auto;background:linear-gradient(180deg,#FCFDFF,#F8FBFE)}.db-welcome{max-width:680px;margin:65px auto 0;text-align:center}.db-welcome-mark{width:52px;height:52px;border-radius:16px;margin:0 auto 16px;display:grid;place-items:center;background:#071B38;color:#45C4FF;font-size:24px}.db-welcome h2{font-size:26px;letter-spacing:-.03em;margin:0 0 8px}.db-welcome p{font-size:12.5px;color:#718196;line-height:1.55;margin:0}.db-prompts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.db-prompts button{border:1px solid #DCE6F0;background:#fff;border-radius:12px;padding:11px 12px;text-align:left;color:#37516C;font-size:10.5px;cursor:pointer}.db-prompts button:hover{border-color:#BFD8EC;background:#F8FCFF}
+.db-msg{max-width:84%;margin:0 0 14px;padding:12px 14px;border-radius:15px;font-size:12px;line-height:1.55}.db-msg.user{margin-left:auto;background:#081B38;color:#fff;border-bottom-right-radius:5px}.db-msg.ai{background:#fff;border:1px solid #E0E8F1;color:#263F59;border-bottom-left-radius:5px}.db-msg.ai b{color:#0B2E58}.db-cites{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.db-cite{border:0;background:#EDF5FD;color:#285F98;border-radius:999px;padding:4px 7px;font-size:8.5px;font-weight:700;cursor:pointer}
+.db-compose{padding:14px;border-top:1px solid #E4EBF3;background:#fff}.db-compose-box{display:flex;gap:9px;align-items:flex-end;border:1px solid #D7E2ED;border-radius:16px;padding:10px;background:#FBFCFE}.db-compose textarea{flex:1;min-height:52px;max-height:150px;border:0!important;outline:0!important;resize:none;background:transparent!important;box-shadow:none!important;font:inherit;font-size:12.5px;color:#17304C}.db-send{width:40px;height:40px;border:0;border-radius:12px;background:#071B38;color:#fff;cursor:pointer;font-size:17px}.db-compose-note{font-size:9px;color:#8B98A8;margin-top:7px;padding-left:4px}
+.db-evidence{padding:10px;display:grid;gap:8px;max-height:620px;overflow:auto}.db-evidence-card{border:1px solid #E0E8F1;border-radius:13px;padding:12px;background:#FCFDFF}.db-evidence-card b{display:block;font-size:11px;color:#17304C}.db-evidence-card p{font-size:10px;line-height:1.5;color:#65758A;margin:7px 0 0}.db-evidence-card small{display:block;color:#97A3B1;font-size:8.5px;margin-top:7px}.db-evidence-score{float:right;color:#1683CF;font-size:9px;font-weight:800}
+.db-modal{position:fixed;inset:0;background:rgba(4,12,24,.46);display:grid;place-items:center;z-index:1000;padding:20px}.db-modal[hidden]{display:none}.db-modal-card{width:min(560px,100%);background:#fff;border-radius:20px;box-shadow:0 30px 80px rgba(4,12,24,.28);padding:22px}.db-modal-card h3{margin:0 0 5px;font-size:20px}.db-modal-card p{margin:0 0 18px;color:#758498;font-size:11px}.db-form{display:grid;gap:11px}.db-form label{font-size:10px;font-weight:800;color:#53677E}.db-form input,.db-form textarea{width:100%;box-sizing:border-box;border:1px solid #D9E4EF;border-radius:12px;padding:11px;font:inherit;font-size:12px;background:#FBFCFE}.db-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:1180px){.db-layout{grid-template-columns:240px minmax(0,1fr)}.db-pane.evidence{display:none}}
+@media(max-width:780px){.db-shell{padding:22px 14px}.db-head{display:block}.db-head-actions{margin-top:14px}.db-layout{grid-template-columns:1fr}.db-pane.sources{min-height:260px}.db-chat{min-height:620px}.db-prompts{grid-template-columns:1fr}}
+@media(max-width:1380px){html body.v5-theme .v5-topbar .v516-nav{gap:13px!important}html body.v5-theme .v5-topbar .v516-nav-button{font-size:11.8px!important}}
+
+/* Darbook v2 · fixed workspace: the page no longer grows with every question */
+#darbook .db-shell{padding-bottom:28px}
+#darbook .db-layout{
+  height:clamp(610px,calc(100vh - 190px),760px);
+  min-height:0;
+  align-items:stretch;
+}
+#darbook .db-pane{height:100%;min-height:0}
+#darbook .db-pane.sources{display:flex;flex-direction:column}
+#darbook .db-sources{flex:1;min-height:0;max-height:none;overflow:auto}
+#darbook .db-chat{height:100%;min-height:0;overflow:hidden}
+#darbook .db-chat-top{flex:0 0 auto}
+#darbook .db-messages{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#darbook .db-compose{flex:0 0 auto;position:relative;z-index:2}
+#darbook .db-pane.evidence{display:flex;flex-direction:column}
+#darbook .db-evidence{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#darbook .db-messages::-webkit-scrollbar,#darbook .db-sources::-webkit-scrollbar,#darbook .db-evidence::-webkit-scrollbar{width:8px}
+#darbook .db-messages::-webkit-scrollbar-thumb,#darbook .db-sources::-webkit-scrollbar-thumb,#darbook .db-evidence::-webkit-scrollbar-thumb{background:#D8E3EF;border-radius:999px}
+#darbook .db-msg.ai{white-space:normal}
+#darbook .db-msg.ai .db-answer-title{display:block;margin-bottom:5px;color:#0B2E58;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:1180px){#darbook .db-layout{height:clamp(610px,calc(100vh - 180px),760px)}}
+@media(max-width:780px){#darbook .db-layout{height:auto;min-height:0}#darbook .db-pane.sources{height:280px}#darbook .db-chat{height:620px}.db-pane.evidence{height:300px}}

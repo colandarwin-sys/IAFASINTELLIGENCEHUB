@@ -48,3 +48,12 @@ body:not(.light-theme) .decision-block.blue{background:#F4F7FF;border-color:#C7D
 body:not(.light-theme) .decision-block.slate{background:#F8FAFC}
 body:not(.light-theme) .decision-block.green{background:#F4F7FF;border-color:#D2DCFB}
 body:not(.light-theme) .proc-group summary{background:#F8FAFC;border-color:#D8DEE8;color:#101828}
+
+/* v4.2.148 - alerta oncológica compacta en Darbot */
+.answer-verdict.oncology-guard-compact{padding:10px 12px!important;border-left:3px solid #d79000;background:#fffaf0;border-radius:10px}
+.answer-verdict.oncology-guard-compact span{font-size:8.5px!important;letter-spacing:.06em}
+.answer-verdict.oncology-guard-compact h3{font-size:14px!important;line-height:1.25!important;margin:3px 0 4px!important}
+.answer-verdict.oncology-guard-compact p{font-size:10.5px!important;line-height:1.4!important;margin:0!important}
+.darwen-chat-window .answer-verdict.oncology-guard-compact{padding:8px 10px!important}
+.darwen-chat-window .answer-verdict.oncology-guard-compact h3{font-size:12.5px!important}
+.darwen-chat-window .answer-verdict.oncology-guard-compact p{font-size:9.5px!important;line-height:1.35!important}
