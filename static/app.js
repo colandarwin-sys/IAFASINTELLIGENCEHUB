@@ -819,8 +819,9 @@ async function login(event){event.preventDefault();if(hubIsNetlifyCloud())return
  if(remembered){localStorage.setItem('iafas_hub_remembered_username',name);if(name!=='dcolan')localStorage.setItem('iafas_hub_remembered_session',JSON.stringify({name,expires:Date.now()+7*86400000}));else localStorage.removeItem('iafas_hub_remembered_session');}
  else{localStorage.removeItem('iafas_hub_remembered_username');localStorage.removeItem('iafas_hub_remembered_session');}
  applyAccess();init();setTimeout(()=>openGuide('welcome'),120);}
-function logout(){sessionStorage.removeItem('iafas_hub_local_admin_token');sessionStorage.removeItem('panel_ab_user');localStorage.removeItem('iafas_hub_remembered_session');sessionUser=null;window.sessionUser=null;document.body.classList.remove('limited-role');$('appLayout').classList.add('app-hidden');$('loginScreen').classList.remove('app-hidden');$('loginPass').value='';if(typeof window.syncDarbotLauncher==='function')window.syncDarbotLauncher();}
+function logout(){if(hubIsNetlifyCloud())fetch('/.netlify/functions/users?route=logout',{method:'POST',credentials:'same-origin'}).finally(()=>location.replace('/access.html'));sessionStorage.removeItem('iafas_hub_local_admin_token');sessionStorage.removeItem('panel_ab_user');localStorage.removeItem('iafas_hub_remembered_session');sessionUser=null;window.sessionUser=null;document.body.classList.remove('limited-role');$('appLayout').classList.add('app-hidden');$('loginScreen').classList.remove('app-hidden');$('loginPass').value='';if(typeof window.syncDarbotLauncher==='function')window.syncDarbotLauncher();}
 function refreshCurrentUserPermissions(){
+  if(hubIsNetlifyCloud())return; // Hosted identity is validated only by Supabase.
   if(!sessionUser)return;
   const latest=loadUsers();
   const name=normalizeUserName(sessionUser.name);
@@ -844,7 +845,7 @@ function restoreSession(){
  if(!raw){try{const remembered=JSON.parse(localStorage.getItem('iafas_hub_remembered_session')||'null');if(remembered&&remembered.expires>Date.now()&&remembered.name!=='dcolan')raw=JSON.stringify({name:remembered.name});}catch(_){} }
  if(!raw)return;try{USERS=loadUsers();const saved=JSON.parse(raw);const user=USERS[saved.name];if(user&&user.active!==false&&(saved.name!=='dcolan'||sessionStorage.getItem('iafas_hub_local_admin_token'))){sessionUser=effectiveUserAccess(saved.name,{name:saved.name,role:user.role,allowed:user.allowed,displayName:user.displayName||saved.displayName||saved.name});window.sessionUser=sessionUser;$('loginScreen').classList.add('app-hidden');$('appLayout').classList.remove('app-hidden');
  applyAccess();init();setTimeout(()=>openGuide('welcome'),120);}else sessionStorage.removeItem('panel_ab_user');}catch(_e){sessionStorage.removeItem('panel_ab_user');}}
-$('loginForm').addEventListener('submit',login);
+if(!hubIsNetlifyCloud())$('loginForm').addEventListener('submit',login);
 applyTheme();
 restoreSession();
 syncVersion();

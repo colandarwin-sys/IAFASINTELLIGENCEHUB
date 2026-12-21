@@ -13,6 +13,7 @@
     if(path==='/api/health')return '/.netlify/functions/users?route=health';
     if(path==='/api/login')return '/.netlify/functions/users?route=login';
     if(path==='/api/me')return '/.netlify/functions/users?route=me';
+    if(path==='/api/logout')return '/.netlify/functions/users?route=logout';
     if(path==='/api/users')return '/.netlify/functions/users?route=users';
     if(path.startsWith('/api/users/')){
       const route=path.slice('/api/'.length);
@@ -23,7 +24,7 @@
 
   async function api(path, options={}){
     const headers={'Content-Type':'application/json', ...(options.headers||{})};
-    const token=sessionStorage.getItem(TOKEN_KEY);
+    const token=null; // Session now lives in a secure HttpOnly cookie.
     if(token)headers['X-Session-Token']=token;
     const res=await fetch(apiEndpoint(path),{...options,headers});
     const payload=await res.json().catch(()=>({ok:false,error:'Respuesta inválida del servidor'}));
@@ -185,7 +186,7 @@
     }
     try{
       const payload=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('loginUser').value,password:$('loginPass').value})});
-      sessionStorage.setItem(TOKEN_KEY,payload.token);
+      sessionStorage.removeItem(TOKEN_KEY);
       sessionUser={...payload.user,allowed:apiUserAllowedModules(payload.user)};window.sessionUser=sessionUser;
       sessionStorage.setItem(SESSION_KEY,JSON.stringify(sessionUser));
       sessionStorage.removeItem(GUIDE_SEEN_KEY);
@@ -231,15 +232,7 @@
       newForm.addEventListener('submit',dbLogin);
     }
     const saved=sessionStorage.getItem(SESSION_KEY);
-    const token=sessionStorage.getItem(TOKEN_KEY);
-    if(!token){
-      sessionStorage.removeItem(SESSION_KEY);
-      sessionUser=null;
-      $('appLayout')?.classList.add('app-hidden');
-      $('loginScreen')?.classList.remove('app-hidden');
-      return;
-    }
-    if(saved&&token){
+    if(true){
       try{
         // Never restore role/permissions from editable browser storage.
         const validated=await api('/api/me',{method:'GET'});

@@ -4,6 +4,7 @@ const root=process.cwd(),dist=path.join(root,'dist');
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist,{recursive:true});
 const copy=(src,dst)=>{if(!fs.existsSync(src))return;const st=fs.statSync(src);if(st.isDirectory()){fs.mkdirSync(dst,{recursive:true});for(const x of fs.readdirSync(src))copy(path.join(src,x),path.join(dst,x));}else{fs.mkdirSync(path.dirname(dst),{recursive:true});fs.copyFileSync(src,dst);}};
 copy(path.join(root,'index.html'),path.join(dist,'index.html'));
+copy(path.join(root,'access.html'),path.join(dist,'access.html')); 
 copy(path.join(root,'static'),path.join(dist,'static'));
 const forbidden=[...['local-only-users.js','styles_backup.css'].map(x=>`static/${x}`)];
 for(const rel of forbidden)fs.rmSync(path.join(dist,rel),{force:true});

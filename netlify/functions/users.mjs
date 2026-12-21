@@ -1,3 +1,4 @@
+import {makeSession,readSession,sessionCookie,clearCookie} from '../_session.mjs';
 import crypto from 'node:crypto';
 
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -128,7 +129,7 @@ async function signIn(username, password) {
 }
 
 async function currentCaller(req) {
-  const token = req.headers.get('x-session-token') || '';
+  const token = (await readSession(req))?.token || '';
   if (!token) throw Object.assign(new Error('Sesión no válida. Vuelve a iniciar sesión.'), { status: 401 });
   const data = await sbFetch('/auth/v1/user', {
     method: 'GET',
@@ -187,8 +188,10 @@ export default async (req) => {
       profile = await profileByUsername(username);
       if (!profile) return json({ ok: false, error: 'El usuario no tiene un perfil de acceso en el Hub.' }, 403);
       if (profile.active === false) return json({ ok: false, error: 'Este usuario está inactivo.' }, 403);
-      return json({ ok: true, token: session.access_token, user: publicUser(profile) });
+      const signed=await makeSession(session.access_token);return new Response(JSON.stringify({ok:true,user:publicUser(profile)}),{status:200,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Set-Cookie':sessionCookie(signed)}});
     }
+
+    if (route === 'logout' && req.method === 'POST') {return new Response(JSON.stringify({ok:true}),{status:200,headers:{'Content-Type':'application/json','Set-Cookie':clearCookie(),'Cache-Control':'no-store'}});}
 
     if (route === 'me' && req.method === 'GET') {
       const caller = await currentCaller(req);
