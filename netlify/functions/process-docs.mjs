@@ -1,3 +1,4 @@
+import archivedDocuments from './process-archive.mjs';
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import * as XLSX from 'xlsx';
@@ -14,6 +15,23 @@ const canReadProcesses=p=>isDcolan(p)||Array.isArray(p?.allowed_modules)&&(p.all
 async function preview(buffer,name,mime){const ext=(String(name).split('.').pop()||'').toLowerCase();if(ext==='docx'||mime?.includes('wordprocessingml')){const r=await mammoth.extractRawText({buffer});return (r.value||'').slice(0,12000)}if(['xlsx','xls'].includes(ext)||mime?.includes('spreadsheet')){const wb=XLSX.read(buffer,{type:'buffer'});const out=[];for(const sn of wb.SheetNames.slice(0,3)){out.push(`HOJA: ${sn}`);const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});for(const row of rows.slice(0,80)){const vals=row.filter(x=>String(x||'').trim()!=='');if(vals.length)out.push(vals.join(' | '))}}return out.join('\n').slice(0,12000)}if(['txt','csv'].includes(ext)||mime?.startsWith('text/'))return buffer.toString('utf8').slice(0,12000);return ''}
 export default async(req)=>{try{const profile=await caller(req);if(!canReadProcesses(profile))return json({ok:false,error:'Sin permiso para Biblioteca de Procedimientos.'},403);const url=new URL(req.url);const action=url.searchParams.get('action')||'list';const store=getStore('iafas-hub-process-docs');let meta=await store.get('meta/documents',{type:'json',consistency:'strong'})||[];let config=await store.get('meta/config',{type:'json',consistency:'strong'})||{areas:{}};
  if(action==='list'&&req.method==='GET')return json({ok:true,documents:meta,config});
+
+ if(action==='bundled-file'&&req.method==='GET'){
+  const filePath=url.searchParams.get('path')||'';
+  const asset=Object.prototype.hasOwnProperty.call(archivedDocuments,filePath)?archivedDocuments[filePath]:null;
+  if(!asset)return json({ok:false,error:'Documento no disponible en este respaldo.'},404);
+  const keyString=String(process.env.PROCESS_DOCS_ENCRYPTION_KEY||'').trim();
+  if(!/^[a-f0-9]{64}$/i.test(keyString))return json({ok:false,error:'Falta configurar PROCESS_DOCS_ENCRYPTION_KEY en Netlify.'},503);
+  let buffer;
+  try{
+    const packed=Buffer.from(asset.data,'base64');
+    const decipher=crypto.createDecipheriv('aes-256-gcm',Buffer.from(keyString,'hex'),Buffer.from(asset.iv,'base64'));
+    decipher.setAAD(Buffer.from(filePath));decipher.setAuthTag(packed.subarray(packed.length-16));
+    buffer=Buffer.concat([decipher.update(packed.subarray(0,packed.length-16)),decipher.final()]);
+  }catch{return json({ok:false,error:'No se pudo descifrar el documento; verifica la clave privada.'},503)}
+  const isPdf=filePath.toLowerCase().endsWith('.pdf');
+  return new Response(buffer,{status:200,headers:{'content-type':isPdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','content-disposition':`inline; filename="${filePath.split('/').pop().replace(/"/g,'')}”`.replace('”','"'),'cache-control':'private, no-store','x-content-type-options':'nosniff'}});
+ }
  if(action==='file'&&req.method==='GET'){const id=url.searchParams.get('id')||'';const doc=meta.find(x=>x.id===id);if(!doc)return json({ok:false,error:'Documento no encontrado.'},404);const rec=await store.get(`file/${id}`,{type:'json',consistency:'strong'});if(!rec?.content)return json({ok:false,error:'Archivo no disponible.'},404);const buf=Buffer.from(rec.content,'base64');return new Response(buf,{status:200,headers:{'content-type':doc.mime||'application/octet-stream','content-disposition':`inline; filename="${String(doc.name||'archivo').replace(/"/g,'')}"`,'cache-control':'no-store'}})}
  if(action==='map'&&req.method==='GET'){const area=url.searchParams.get('area')||'';const rec=await store.get(`map/${area}`,{type:'json',consistency:'strong'});if(!rec?.content)return json({ok:false,error:'Mapa no encontrado.'},404);const buf=Buffer.from(rec.content,'base64');return new Response(buf,{status:200,headers:{'content-type':rec.mime||'image/jpeg','cache-control':'no-store'}})}
  const body=await req.json().catch(()=>({}));

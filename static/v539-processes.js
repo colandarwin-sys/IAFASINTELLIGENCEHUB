@@ -36,11 +36,13 @@ function closeNode(){releaseSecuredPreview();$('procDetail').hidden=true;documen
 function renderTab(t){tab=t;document.querySelectorAll('.proc-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));const c=counts(current.id),docs=c.m[t]||[];$('procTabSummaryCount').textContent=c.m.summary.length;$('procTabProcedureCount').textContent=c.m.procedure.length;$('procTabFormatsCount').textContent=c.m.formats.length;const list=$('procDocList');if(!docs.length){list.innerHTML='<div class="proc-doc-empty"><b>Documentación pendiente</b><br>Este bloque todavía no tiene archivos publicados.</div>';viewerEmpty('Sin documento para previsualizar');return}list.innerHTML=docs.map((d,i)=>`<button class="proc-doc-item ${i===0?'active':''}" onclick="processesPreview(${i},this)"><small>${String(d.type||'archivo').toUpperCase()}</small><b>${clean(d.name)}</b></button>`).join('');preview(0,list.querySelector('button'))}
 function viewerEmpty(msg){$('procViewerTitle').textContent=msg;$('procViewerActions').innerHTML='';$('procViewerBody').innerHTML=`<div class="proc-file-fallback"><div><b>${msg}</b><span>Selecciona otro bloque documental o vuelve al mapa.</span></div></div>`}
 let securedPreviewUrl='';
-function isRemoteProcessDocument(doc){return String(doc?.url||'').startsWith('/.netlify/functions/process-docs?');}
+function isArchivedProcessPath(url){return /^static\/processes\/docs\/[a-z0-9_-]+\/(summary|procedure|formats)\/[a-z0-9_-]+\.(pdf|docx)$/i.test(String(url||''));}
+function isRemoteProcessDocument(doc){return String(doc?.url||'').startsWith('/.netlify/functions/process-docs?')||(location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&isArchivedProcessPath(doc?.url));}
+function processDocumentUrl(url){return isArchivedProcessPath(url)?'/.netlify/functions/process-docs?action=bundled-file&path='+encodeURIComponent(url):url;}
 async function securedProcessBlob(doc){
   const token=sessionStorage.getItem('iafas_hub_api_token_v1')||'';
   if(!token)throw new Error('Inicia sesión para consultar este documento.');
-  const r=await fetch(doc.url,{cache:'no-store',headers:{'X-Session-Token':token}});
+  const r=await fetch(processDocumentUrl(doc.url),{cache:'no-store',headers:{'X-Session-Token':token}});
   if(!r.ok)throw new Error('No fue posible abrir el documento. Verifica tus permisos.');
   return r.blob();
 }
@@ -69,7 +71,10 @@ async function openCurrent(inline=false){
    if(remote){securedBlob=await securedProcessBlob(d);securedPreviewUrl=securedUrl=URL.createObjectURL(securedBlob);}
    if(currentDoc!==d)return;
    if(type==='pdf'){body.innerHTML=`<div class="proc-pdf-shell">${pdfFrame(securedUrl||(d.preview_url||d.url),clean(d.name))}</div>`;return;}
-   if(type==='docx'&&d.visual_preview){body.innerHTML=`<div class="proc-format-view"><div class="proc-format-preview-label"><small>VISTA PREVIA DEL FORMATO</small><span>La visualización conserva la estructura del documento Word.</span></div><div class="proc-pdf-shell">${pdfFrame(d.visual_preview,clean(d.name))}</div></div>`;return;}
+   if(type==='docx'&&d.visual_preview){
+      let previewUrl=d.visual_preview;
+      if(isRemoteProcessDocument({url:previewUrl})){const pblob=await securedProcessBlob({url:previewUrl});releaseSecuredPreview();securedPreviewUrl=previewUrl=URL.createObjectURL(pblob);}
+      body.innerHTML=`<div class="proc-format-view"><div class="proc-format-preview-label"><small>VISTA PREVIA DEL FORMATO</small><span>La visualización conserva la estructura del documento Word.</span></div><div class="proc-pdf-shell">${pdfFrame(previewUrl,clean(d.name))}</div></div>`;return;}
    if(type==='docx'){
      body.innerHTML='<div class="proc-format-view"><div class="proc-format-preview-label"><small>VISTA PREVIA DEL FORMATO</small></div><div class="proc-docx-live" id="procDocxLive"></div></div>';
      try{
