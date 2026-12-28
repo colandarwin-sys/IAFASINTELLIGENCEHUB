@@ -16,10 +16,18 @@ const clean=(v,max=160)=>String(v??'').trim().slice(0,max);
 async function sb(path,options={},secret=true){
   const key=secret?SECRET_KEY:PUBLIC_KEY;
   if(!SUPABASE_URL||!PUBLIC_KEY||!SECRET_KEY)throw fail('Falta configuracion de Supabase en Netlify.',503);
-  const headers={apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json',...(options.headers||{})};
+  // Supabase sb_secret_/sb_publishable_ API keys are not JWTs.
+  // For service calls send modern keys only in apikey; legacy JWT keys still
+  // require an Authorization bearer token. A user JWT provided by the caller
+  // (for /auth/v1/user) is always preserved.
+  const headers={apikey:key,'Content-Type':'application/json'};
+  if(!/^sb_(?:secret|publishable)_/.test(key))headers.Authorization=`Bearer ${key}`;
+  Object.assign(headers,options.headers||{});
   const r=await fetch(SUPABASE_URL+path,{...options,headers});
   const txt=await r.text();let data;try{data=JSON.parse(txt)}catch{data=txt}
   if(!r.ok){
+    // Diagnostic only: never log credentials, tokens, request body, or user IDs.
+    console.error('[Hub Alertas] Supabase rejected request', {endpoint: path.split('?')[0], httpStatus:r.status});
     // No filtrar detalles internos de Supabase a los usuarios finales.
     if(r.status===404||r.status===400&&/hub_alerts|relation|schema cache|does not exist/i.test(txt))throw fail('Falta crear la tabla hub_alerts en Supabase. Ejecuta el SQL incluido.',503);
     throw fail(r.status===401||r.status===403?'No se pudo validar la sesion o los permisos.':'No se pudo completar la operacion en Supabase.',r.status>=500?502:400);

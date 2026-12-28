@@ -582,9 +582,17 @@ function guideVisual(step){
   const items=[['Inicio','inicio'],['Darbot','miniia'],['Listas','buscador'],['Manual/PEAS','manual'],['Operación','capacitaciones']].filter(item=>canPage(item[1])).map(item=>item[0]);
   return `<div class="guide-video"><div class="guide-video-top"><i></i><i></i><i></i></div><div class="guide-video-body"><div class="guide-video-nav">${items.map((x,i)=>`<span class="${i===step.nav?'active':''}" title="${esc(x)}"></span>`).join('')}</div><div class="guide-video-main"><span class="guide-video-line"></span><span class="guide-video-line short"></span><div class="guide-video-search">${esc(step.search)}<b></b></div><div class="guide-video-grid"><span class="guide-video-card"></span><span class="guide-video-card"></span><span class="guide-video-card"></span><span class="guide-video-card"></span></div></div></div><i class="guide-video-cursor"></i></div>`;
 }
+// El manual original solo recorre las herramientas autorizadas para la sesion.
+function guideCanShow(step){
+  if(!sessionUser||!step)return false;
+  if(step.module==='inicio')return true;
+  if(step.module==='manual')return canPage('manual')||canPage('peas');
+  return canPage(step.module);
+}
 function setGuideStep(i){
-  if(!isLocalAdministrator()&&!canPage(GUIDE_STEPS[Math.max(0,Math.min(i,GUIDE_STEPS.length-1))].module)){
-    const first=GUIDE_STEPS.findIndex(step=>canPage(step.module));
+  i=Math.max(0,Math.min(i,GUIDE_STEPS.length-1));
+  if(!guideCanShow(GUIDE_STEPS[i])){
+    const first=GUIDE_STEPS.findIndex(guideCanShow);
     if(first<0){closeGuide();return;}i=first;
   }
   const step=GUIDE_STEPS[Math.max(0,Math.min(i,GUIDE_STEPS.length-1))]; guideStep=GUIDE_STEPS.indexOf(step);
@@ -595,16 +603,16 @@ function setGuideStep(i){
   $('guideBullets').innerHTML=(selective?['Abre únicamente las opciones disponibles para tu cuenta.','Verifica la fuente y los criterios correspondientes.']:step.bullets).map(x=>`<li>${esc(x)}</li>`).join('');
   $('guideVisual').innerHTML=guideVisual(step);
   $('guidePrimary').innerText=step.module==='inicio'?'Ir al inicio':'Ir a '+step.title;
-  $('guideProgress').style.width=Math.round(((guideStep+1)/GUIDE_STEPS.length)*100)+'%';
-  document.querySelectorAll('[data-guide-step]').forEach((b,idx)=>b.classList.toggle('active',idx===guideStep));
+  const visibleGuideSteps=GUIDE_STEPS.filter(guideCanShow);$('guideProgress').style.width=Math.round(((visibleGuideSteps.findIndex(x=>x===step)+1)/Math.max(1,visibleGuideSteps.length))*100)+'%';
+  document.querySelectorAll('[data-guide-step]').forEach((b,idx)=>{b.hidden=!guideCanShow(GUIDE_STEPS[Number(b.dataset.guideStep)]);b.classList.toggle('active',Number(b.dataset.guideStep)===guideStep);});
   document.querySelectorAll('.guide-filmstrip i').forEach((x,idx)=>x.classList.toggle('active',idx<=guideStep));
 }
 function showGuideWelcome(){if($('guideShell'))$('guideShell').classList.add('welcome-mode');}
-function openGuide(step='welcome'){if(!$('guideOverlay')||!sessionUser)return; if(!isLocalAdministrator()){const notice=$('guideText');if(notice)notice.textContent='Accede únicamente a los módulos habilitados para tu cuenta.';}document.body.classList.add('guide-focus');$('guideOverlay').classList.remove('app-hidden');if(step==='welcome')showGuideWelcome();else setGuideStep(step);}
+function openGuide(step='welcome'){if(!$('guideOverlay')||!sessionUser)return;document.querySelectorAll('[data-guide-step]').forEach(b=>{const i=Number(b.dataset.guideStep);b.hidden=!guideCanShow(GUIDE_STEPS[i]);}); if(!isLocalAdministrator()){const notice=$('guideText');if(notice)notice.textContent='Accede únicamente a los módulos habilitados para tu cuenta.';}document.body.classList.add('guide-focus');$('guideOverlay').classList.remove('app-hidden');if(step==='welcome')showGuideWelcome();else setGuideStep(step);}
 function startGuide(){setGuideStep(0);}
 function closeGuide(markSeen=false){if($('guideOverlay'))$('guideOverlay').classList.add('app-hidden');document.body.classList.remove('guide-focus');if(markSeen)sessionStorage.setItem(GUIDE_SEEN_KEY,'1');}
-function nextGuideStep(){if(guideStep<GUIDE_STEPS.length-1)setGuideStep(guideStep+1);else closeGuide(true);}
-function guidePrimaryAction(){const step=GUIDE_STEPS[guideStep];closeGuide(true);if(step.module==='miniia'&&typeof openDarwenChat==='function'){openDarwenChat();return;}go(step.module,menuBtn(step.module));}
+function nextGuideStep(){const next=GUIDE_STEPS.findIndex((step,i)=>i>guideStep&&guideCanShow(step));if(next>=0)setGuideStep(next);else closeGuide(true);}
+function guidePrimaryAction(){const step=GUIDE_STEPS[guideStep];closeGuide(true);if(step.module==='miniia'&&typeof openDarwenChat==='function'){openDarwenChat();return;}const target=step.module==='manual'&&!canPage('manual')&&canPage('peas')?'peas':step.module;if(canPage(target))go(target,menuBtn(target));}
 function maybeOpenGuide(){if(sessionStorage.getItem(GUIDE_SEEN_KEY)==='1')return;setTimeout(()=>openGuide('welcome'),350);}
 
 function userAllowedModules(user){return user.allowed?.includes('*')?['*']:(user.allowed||[]).filter(id=>MODULES[id]);}
